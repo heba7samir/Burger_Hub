@@ -39,7 +39,8 @@
   "language": {
     "label": "Language",
     "en": "English",
-    "ar": "العربية"
+    "ar": "العربية",
+    "switchTo": "Switch language to {{language}}"
   },
   "states": {
     "loading": "Loading…",
@@ -57,5 +58,41 @@
   },
   "notifications": {
     "label": "Notifications"
+  },
+  "sidebar": {
+    "label": "Main navigation"
+  },
+  "topbar": {
+    "openMenu": "Open menu",
+    "toggleSidebar": "Collapse or expand sidebar",
+    "userMenu": "Account menu",
+    "profile": "Profile",
+    "signOut": "Sign out"
+  },
+  "pages": {
+    "overview": {
+      "description": "A summary of today's sales, orders and activity."
+    },
+    "orders": {
+      "description": "Track and manage customer orders."
+    },
+    "products": {
+      "description": "Manage your menu items, prices and availability."
+    },
+    "categories": {
+      "description": "Organize products into menu categories."
+    },
+    "customers": {
+      "description": "View and manage your customers."
+    },
+    "analytics": {
+      "description": "Review sales and performance reports."
+    },
+    "marketing": {
+      "description": "Create and manage coupons and promotions."
+    },
+    "settings": {
+      "description": "Configure restaurant and dashboard preferences."
+    }
   }
 }

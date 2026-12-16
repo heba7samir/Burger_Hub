@@ -39,7 +39,8 @@
   "language": {
     "label": "اللغة",
     "en": "English",
-    "ar": "العربية"
+    "ar": "العربية",
+    "switchTo": "تغيير اللغة إلى {{language}}"
   },
   "states": {
     "loading": "جارٍ التحميل…",
@@ -57,5 +58,41 @@
   },
   "notifications": {
     "label": "الإشعارات"
+  },
+  "sidebar": {
+    "label": "التنقل الرئيسي"
+  },
+  "topbar": {
+    "openMenu": "فتح القائمة",
+    "toggleSidebar": "طي الشريط الجانبي أو توسيعه",
+    "userMenu": "قائمة الحساب",
+    "profile": "الملف الشخصي",
+    "signOut": "تسجيل الخروج"
+  },
+  "pages": {
+    "overview": {
+      "description": "ملخص مبيعات اليوم والطلبات والنشاط."
+    },
+    "orders": {
+      "description": "تتبّع طلبات العملاء وإدارتها."
+    },
+    "products": {
+      "description": "إدارة أصناف القائمة وأسعارها وتوفرها."
+    },
+    "categories": {
+      "description": "تنظيم المنتجات في تصنيفات القائمة."
+    },
+    "customers": {
+      "description": "عرض العملاء وإدارتهم."
+    },
+    "analytics": {
+      "description": "مراجعة تقارير المبيعات والأداء."
+    },
+    "marketing": {
+      "description": "إنشاء الكوبونات والعروض وإدارتها."
+    },
+    "settings": {
+      "description": "ضبط إعدادات المطعم ولوحة التحكم."
+    }
   }
 }

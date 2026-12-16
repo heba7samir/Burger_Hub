@@ -21,3 +21,13 @@ html[lang="ar"] body {
 #root {
   min-height: 100dvh;
 }
+
+/* HeroUI's Drawer positions itself with logical flex alignment, so a "left" drawer sits on the
+   right edge in RTL, but it slides with fixed physical translates. Flip them for RTL so it
+   enters from (and leaves toward) the edge it is attached to. */
+[dir="rtl"] .drawer__content--left[data-entering="true"] {
+  animation-name: heroui-drawer-enter-right;
+}
+[dir="rtl"] .drawer__content--left[data-exiting="true"] .drawer__dialog {
+  translate: 100%;
+}
