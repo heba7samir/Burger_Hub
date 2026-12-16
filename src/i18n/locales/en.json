@@ -48,5 +48,14 @@
     "noResultsHint": "Try changing your search or filters.",
     "error": "Something went wrong",
     "retry": "Try again"
+  },
+  "pagination": {
+    "summary": "Showing {{from}}–{{to}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}}"
+  },
+  "notifications": {
+    "label": "Notifications"
   }
 }

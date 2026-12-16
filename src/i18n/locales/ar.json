@@ -48,5 +48,14 @@
     "noResultsHint": "جرّب تغيير البحث أو عوامل التصفية.",
     "error": "حدث خطأ ما",
     "retry": "حاول مرة أخرى"
+  },
+  "pagination": {
+    "summary": "عرض {{from}}–{{to}} من {{total}}",
+    "previous": "السابق",
+    "next": "التالي",
+    "page": "الصفحة {{page}}"
+  },
+  "notifications": {
+    "label": "الإشعارات"
   }
 }
