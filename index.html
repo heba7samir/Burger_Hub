@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="light" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>burger-hub</title>
+
+    <!-- Cairo: one family for Arabic and Latin text, so both languages look consistent -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!--
+      Applies the saved theme, language and direction before React renders,
+      so there is no flash of the wrong theme or layout direction.
+      Keep the storage key and fallbacks in sync with src/utils/constants.js.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('burgerhub-ui') || '{}').state || {}
+          var theme = saved.theme === 'dark' ? 'dark' : 'light'
+          var lang = saved.language === 'ar' ? 'ar' : 'en'
+          var root = document.documentElement
+          root.classList.remove('light', 'dark')
+          root.classList.add(theme)
+          root.setAttribute('data-theme', theme)
+          root.lang = lang
+          root.dir = lang === 'ar' ? 'rtl' : 'ltr'
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "app": {
+    "name": "BurgerHub",
+    "adminPanel": "Admin Dashboard"
+  },
+  "nav": {
+    "overview": "Overview",
+    "orders": "Orders",
+    "products": "Products",
+    "categories": "Categories",
+    "customers": "Customers",
+    "analytics": "Analytics",
+    "marketing": "Marketing",
+    "settings": "Settings"
+  },
+  "actions": {
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "export": "Export",
+    "close": "Close",
+    "back": "Back",
+    "view": "View",
+    "apply": "Apply"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "noResults": "No results found",
+    "noResultsHint": "Try changing your search or filters.",
+    "error": "Something went wrong",
+    "retry": "Try again"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "app": {
+    "name": "BurgerHub",
+    "adminPanel": "لوحة التحكم"
+  },
+  "nav": {
+    "overview": "نظرة عامة",
+    "orders": "الطلبات",
+    "products": "المنتجات",
+    "categories": "التصنيفات",
+    "customers": "العملاء",
+    "analytics": "التحليلات",
+    "marketing": "التسويق",
+    "settings": "الإعدادات"
+  },
+  "actions": {
+    "add": "إضافة",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "save": "حفظ التغييرات",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "search": "بحث",
+    "filter": "تصفية",
+    "reset": "إعادة ضبط",
+    "export": "تصدير",
+    "close": "إغلاق",
+    "back": "رجوع",
+    "view": "عرض",
+    "apply": "تطبيق"
+  },
+  "theme": {
+    "label": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "switchToLight": "التبديل إلى الوضع الفاتح",
+    "switchToDark": "التبديل إلى الوضع الداكن"
+  },
+  "language": {
+    "label": "اللغة",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "states": {
+    "loading": "جارٍ التحميل…",
+    "empty": "لا يوجد شيء هنا بعد",
+    "noResults": "لا توجد نتائج",
+    "noResultsHint": "جرّب تغيير البحث أو عوامل التصفية.",
+    "error": "حدث خطأ ما",
+    "retry": "حاول مرة أخرى"
+  }
+}

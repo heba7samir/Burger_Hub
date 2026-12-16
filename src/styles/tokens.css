@@ -1,0 +1,68 @@
+/* ==========================================================================
+   BurgerHub design tokens
+   --------------------------------------------------------------------------
+   The single place to change the look of the whole app.
+   - Brand colours: edit the two "BRAND" blocks below (light + dark).
+   - HeroUI reads --accent, so components follow the brand automatically.
+   - Tailwind utilities available: bg-brand, text-brand, bg-chart-1, ...
+   These rules are intentionally unlayered so they override HeroUI's defaults.
+   ========================================================================== */
+
+/* ---- Fonts -------------------------------------------------------------- */
+@theme {
+  --font-sans: "Cairo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---- Tokens shared by both modes ---------------------------------------- */
+:root {
+  --accent: var(--brand);
+  --accent-foreground: var(--brand-foreground);
+
+  --radius: 0.75rem;
+
+  /* Dashboard layout */
+  --sidebar-width: 17rem;
+  --sidebar-width-collapsed: 4.5rem;
+  --topbar-height: 4rem;
+}
+
+/* ---- BRAND: light mode (placeholder palette, to be replaced) ------------ */
+:root,
+.light,
+[data-theme="light"] {
+  --brand: oklch(0.58 0.19 27);
+  --brand-foreground: oklch(0.99 0 0);
+
+  /* Chart series (used by the SVG chart components) */
+  --chart-1: var(--brand);
+  --chart-2: oklch(0.74 0.15 75);
+  --chart-3: oklch(0.65 0.14 160);
+  --chart-4: oklch(0.6 0.13 250);
+  --chart-5: oklch(0.6 0.16 320);
+  --chart-grid: oklch(0.92 0 0);
+}
+
+/* ---- BRAND: dark mode --------------------------------------------------- */
+.dark,
+[data-theme="dark"] {
+  --brand: oklch(0.68 0.18 27);
+  --brand-foreground: oklch(0.15 0 0);
+
+  --chart-2: oklch(0.8 0.14 75);
+  --chart-3: oklch(0.74 0.14 160);
+  --chart-4: oklch(0.72 0.13 250);
+  --chart-5: oklch(0.72 0.15 320);
+  --chart-grid: oklch(0.3 0.005 285);
+}
+
+/* ---- Expose custom tokens as Tailwind utilities ------------------------- */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-grid: var(--chart-grid);
+}
