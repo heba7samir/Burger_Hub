@@ -1,23 +1,36 @@
+
 /* ==========================================================================
-   BurgerHub design tokens
+   BurgerHub Design System
    --------------------------------------------------------------------------
-   The single place to change the look of the whole app.
-   - Brand colours: edit the two "BRAND" blocks below (light + dark).
-   - HeroUI reads --accent, so components follow the brand automatically.
-   - Tailwind utilities available: bg-brand, text-brand, bg-chart-1, ...
-   These rules are intentionally unlayered so they override HeroUI's defaults.
+   Centralized design tokens for the entire application.
+
+   Main sections:
+   1. Fonts & Layout
+   2. Light Theme
+   3. Dark Theme
+   4. Chart Colors
+   5. Tailwind Utilities
+
+   Edit colors here instead of modifying HeroUI files.
+   All calculated colors (hover, soft, secondary borders, etc.)
+   are generated automatically by HeroUI.
    ========================================================================== */
 
-/* ---- Fonts -------------------------------------------------------------- */
+
+/* ==========================================================================
+   1. FONTS & SHARED LAYOUT
+   ========================================================================== */
+
 @theme {
   --font-sans: "Cairo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* ---- Tokens shared by both modes ---------------------------------------- */
 :root {
+  /* Brand mapping */
   --accent: var(--brand);
   --accent-foreground: var(--brand-foreground);
 
+  /* Common design settings */
   --radius: 0.75rem;
 
   /* Dashboard layout */
@@ -26,47 +39,201 @@
   --topbar-height: 4rem;
 }
 
-/* ---- BRAND: light mode (placeholder palette, to be replaced) ------------ */
+
+/* ==========================================================================
+   2. LIGHT MODE
+   ========================================================================== */
+
 :root,
 .light,
 [data-theme="light"] {
+
+  color-scheme: light;
+
+  /* ---- Brand ------------------------------------------------------------ */
+
   --brand: oklch(0.58 0.19 27);
   --brand-foreground: oklch(0.99 0 0);
-  /* --background: #F8F5F0; */
 
-  /* HeroUI's default muted text is 4.4:1 on the page background (WCAG AA needs 4.5:1). */
+  /* ---- Backgrounds & Surfaces ------------------------------------------- */
+
+  --background: #FFFFFF;
+  --foreground: oklch(0.2103 0.0059 285.89);
+
+  --surface: #F8F5F0;
+  --surface-foreground: var(--foreground);
+
+  --surface-secondary: oklch(0.9524 0.0013 286.37);
+  --surface-secondary-foreground: var(--foreground);
+
+  --surface-tertiary: oklch(0.9373 0.0013 286.37);
+  --surface-tertiary-foreground: var(--foreground);
+
+  --overlay: var(--white);
+  --overlay-foreground: var(--foreground);
+
+  /* ---- Text ------------------------------------------------------------- */
+
   --muted: oklch(0.53 0.0138 285.94);
 
-  /* Chart series (used by the SVG chart components) */
+  /* ---- Default Components ----------------------------------------------- */
+
+  --default: oklch(94% 0.001 286.375);
+  --default-foreground: var(--eclipse);
+
+  --segment: var(--white);
+  --segment-foreground: var(--eclipse);
+
+  /* ---- Form Fields ------------------------------------------------------ */
+
+  --field-background: var(--white);
+  --field-foreground: var(--eclipse);
+  --field-placeholder: var(--muted);
+
+  /* ---- Status Colors ---------------------------------------------------- */
+
+  --success: oklch(0.7329 0.1935 150.81);
+  --success-foreground: var(--eclipse);
+
+  --warning: oklch(0.7819 0.1585 72.33);
+  --warning-foreground: var(--eclipse);
+
+  --danger: oklch(0.6532 0.2328 25.74);
+  --danger-foreground: var(--snow);
+
+  /* ---- Borders & Separators --------------------------------------------- */
+
+  --border: oklch(90% 0.004 286.32);
+  --separator: oklch(92% 0.004 286.32);
+
+  /* ---- Focus & Links ---------------------------------------------------- */
+
+  --focus: var(--accent);
+  --link: var(--foreground);
+
+  /* ---- Backdrop --------------------------------------------------------- */
+
+  --backdrop: rgba(0, 0, 0, 0.5);
+
+  /* ---- Scrollbar -------------------------------------------------------- */
+
+  --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+  --scrollbar-track: transparent;
+  --scrollbar: var(--scrollbar-thumb);
+
+  /* ---- Chart Colors ----------------------------------------------------- */
+
   --chart-1: var(--brand);
   --chart-2: oklch(0.74 0.15 75);
   --chart-3: oklch(0.65 0.14 160);
   --chart-4: oklch(0.6 0.13 250);
   --chart-5: oklch(0.6 0.16 320);
+
   --chart-grid: oklch(0.92 0 0);
 }
 
-/* ---- BRAND: dark mode --------------------------------------------------- */
+
+/* ==========================================================================
+   3. DARK MODE
+   ========================================================================== */
+
 .dark,
 [data-theme="dark"] {
+
+  color-scheme: dark;
+
+  /* ---- Brand ------------------------------------------------------------ */
+
   --brand: oklch(0.68 0.18 27);
   --brand-foreground: oklch(0.15 0 0);
 
-  /* HeroUI's dark default. Set explicitly because the light value above is on :root,
-     which also matches in dark mode and would otherwise override it. */
-  --muted: oklch(0.705 0.015 286.067);
+  /* ---- Backgrounds & Surfaces ------------------------------------------- */
+  /* Currently reversed for testing */
 
+  --background: oklch(0.2103 0.0059 285.89);
+  --foreground: var(--snow);
+
+  --surface: oklch(12% 0.005 285.823);
+  --surface-foreground: var(--foreground);
+
+  --surface-secondary: oklch(0.257 0.0037 286.14);
+  --surface-secondary-foreground: var(--foreground);
+
+  --surface-tertiary: oklch(0.2721 0.0024 247.91);
+  --surface-tertiary-foreground: var(--foreground);
+
+  --overlay: oklch(0.2103 0.0059 285.89);
+  --overlay-foreground: var(--foreground);
+
+  /* ---- Text ------------------------------------------------------------- */
+
+  --muted: oklch(70.5% 0.015 286.067);
+
+  /* ---- Default Components ----------------------------------------------- */
+
+  --default: oklch(27.4% 0.006 286.033);
+  --default-foreground: var(--snow);
+
+  --segment: oklch(0.3964 0.01 285.93);
+  --segment-foreground: var(--foreground);
+
+  /* ---- Form Fields ------------------------------------------------------ */
+
+  --field-background: oklch(0.2103 0.0059 285.89);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--muted);
+
+  /* ---- Status Colors ---------------------------------------------------- */
+
+  --success: oklch(0.7329 0.1935 150.81);
+  --success-foreground: var(--eclipse);
+
+  --warning: oklch(0.8203 0.1388 76.34);
+  --warning-foreground: var(--eclipse);
+
+  --danger: oklch(0.594 0.1967 24.63);
+  --danger-foreground: var(--snow);
+
+  /* ---- Borders & Separators --------------------------------------------- */
+
+  --border: oklch(28% 0.006 286.033);
+  --separator: oklch(25% 0.006 286.033);
+
+  /* ---- Focus & Links ---------------------------------------------------- */
+
+  --focus: var(--accent);
+  --link: var(--foreground);
+
+  /* ---- Backdrop --------------------------------------------------------- */
+
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  /* ---- Scrollbar -------------------------------------------------------- */
+
+  --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+  --scrollbar-track: transparent;
+  --scrollbar: var(--scrollbar-thumb);
+
+  /* ---- Chart Colors ----------------------------------------------------- */
+
+  --chart-1: var(--brand);
   --chart-2: oklch(0.8 0.14 75);
   --chart-3: oklch(0.74 0.14 160);
   --chart-4: oklch(0.72 0.13 250);
   --chart-5: oklch(0.72 0.15 320);
+
   --chart-grid: oklch(0.3 0.005 285);
 }
 
-/* ---- Expose custom tokens as Tailwind utilities ------------------------- */
+
+/* ==========================================================================
+   4. TAILWIND UTILITIES
+   ========================================================================== */
+
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
