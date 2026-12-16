@@ -31,3 +31,13 @@ html[lang="ar"] body {
 [dir="rtl"] .drawer__content--left[data-exiting="true"] .drawer__dialog {
   translate: 100%;
 }
+
+/* Smoother drawer animation */
+.drawer__content {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer__dialog {
+  transition-duration: 350ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

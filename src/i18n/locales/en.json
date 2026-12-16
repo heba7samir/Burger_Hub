@@ -60,11 +60,12 @@
     "label": "Notifications"
   },
   "sidebar": {
-    "label": "Main navigation"
+    "label": "Main navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
   },
   "topbar": {
     "openMenu": "Open menu",
-    "toggleSidebar": "Collapse or expand sidebar",
     "userMenu": "Account menu",
     "profile": "Profile",
     "signOut": "Sign out"

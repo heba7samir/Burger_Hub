@@ -4,14 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { Button, Dropdown, SearchField } from '@/components/common'
 import LanguageSwitcher from '@/components/dashboard/LanguageSwitcher'
 import ThemeSwitcher from '@/components/dashboard/ThemeSwitcher'
-import { useUIStore } from '@/store/useUIStore'
 import { navItems } from './navItems'
 
 // UI-only for now: search, notifications and the profile menu do nothing yet.
 export default function Topbar({ onOpenDrawer }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  const toggleSidebar = useUIStore((state) => state.toggleSidebar)
   const current = navItems.find((item) => item.path === pathname)
 
   const profileItems = [
@@ -22,23 +20,23 @@ export default function Topbar({ onOpenDrawer }) {
 
   return (
     <header className="sticky top-0 z-20 flex h-(--topbar-height) shrink-0 items-center gap-2 border-b border-border bg-surface px-4 sm:px-6">
-      {/* Below lg the button opens the drawer; from lg up it collapses the sidebar. */}
-      <Button
-        isIconOnly
-        variant="ghost"
-        className="lg:hidden"
-        aria-label={t('topbar.openMenu')}
-        icon={<TbMenu2 className="size-5" />}
-        onPress={onOpenDrawer}
-      />
-      <Button
-        isIconOnly
-        variant="ghost"
-        className="hidden lg:inline-flex"
-        aria-label={t('topbar.toggleSidebar')}
-        icon={<TbMenu2 className="size-5" />}
-        onPress={toggleSidebar}
-      />
+      {/* Mobile only (below lg): opens the drawer. On desktop the sidebar has its own collapse button. */}
+<Button
+  isIconOnly
+  variant="ghost"
+  className="group lg:hidden transition-colors duration-200"
+  aria-label={t('topbar.openMenu')}
+  icon={
+    <TbMenu2 className="
+      size-5
+      transition-all duration-300 ease-out
+      group-hover:scale-110
+      group-active:scale-90
+      group-active:rotate-6
+    " />
+  }
+  onPress={onOpenDrawer}
+/>
 
       <span className="truncate text-base font-semibold">
         {current ? t(`nav.${current.key}`) : t('app.adminPanel')}
