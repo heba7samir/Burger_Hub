@@ -37,6 +37,10 @@
   --sidebar-width: 17rem;
   --sidebar-width-collapsed: 4.5rem;
   --topbar-height: 4rem;
+
+  /* Mobile icon rail and rounded content panel */
+  --rail-width: 3.5rem;
+  --panel-radius: 1.75rem;
 }
 
 

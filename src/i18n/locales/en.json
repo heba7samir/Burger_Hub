@@ -11,7 +11,10 @@
     "customers": "Customers",
     "analytics": "Analytics",
     "marketing": "Marketing",
-    "settings": "Settings"
+    "settings": "Settings",
+    "menu": "Menu",
+    "team": "Team",
+    "admin": "Admin"
   },
   "actions": {
     "add": "Add",
@@ -62,7 +65,11 @@
   "sidebar": {
     "label": "Main navigation",
     "collapse": "Collapse sidebar",
-    "expand": "Expand sidebar"
+    "expand": "Expand sidebar",
+    "sections": {
+      "main": "Main",
+      "management": "Management"
+    }
   },
   "topbar": {
     "openMenu": "Open menu",

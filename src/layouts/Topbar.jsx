@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom'
-import { TbBell, TbLogout, TbMenu2, TbUser } from 'react-icons/tb'
+import { TbBell, TbLogout, TbUser } from 'react-icons/tb'
 import { useTranslation } from 'react-i18next'
 import { Button, Dropdown, SearchField } from '@/components/common'
 import LanguageSwitcher from '@/components/dashboard/LanguageSwitcher'
@@ -7,7 +7,8 @@ import ThemeSwitcher from '@/components/dashboard/ThemeSwitcher'
 import { navItems } from './navItems'
 
 // UI-only for now: search, notifications and the profile menu do nothing yet.
-export default function Topbar({ onOpenDrawer }) {
+// The search box is a single element: on desktop it sits in the row, below md it wraps to its own row.
+export default function Topbar() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const current = navItems.find((item) => item.path === pathname)
@@ -19,48 +20,33 @@ export default function Topbar({ onOpenDrawer }) {
   ]
 
   return (
-    <header className="sticky top-0 z-20 flex h-(--topbar-height) shrink-0 items-center gap-2 border-b border-border bg-surface px-4 sm:px-6">
-      {/* Mobile only (below lg): opens the drawer. On desktop the sidebar has its own collapse button. */}
-<Button
-  isIconOnly
-  variant="ghost"
-  className="group lg:hidden transition-colors duration-200"
-  aria-label={t('topbar.openMenu')}
-  icon={
-    <TbMenu2 className="
-      size-5
-      transition-all duration-300 ease-out
-      group-hover:scale-110
-      group-active:scale-90
-      group-active:rotate-6
-    " />
-  }
-  onPress={onOpenDrawer}
-/>
-
-      <span className="truncate text-base font-semibold">
+    <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-3 bg-background px-3 py-3 sm:px-6 md:h-(--topbar-height) md:flex-nowrap md:py-0">
+      {/* The title shrinks (and truncates) first on narrow screens; no control is ever hidden. */}
+      <span className="min-w-0 flex-1 basis-0 truncate text-base font-semibold md:flex-none md:basis-auto">
         {current ? t(`nav.${current.key}`) : t('app.adminPanel')}
       </span>
 
-      <div className="ms-auto flex items-center gap-1">
-        <div className="me-2 hidden w-64 md:block">
-          <SearchField variant="secondary" />
-        </div>
+      <div className="order-last w-full [--border-width-field:1px] [--field-border:var(--border)] [--field-radius:9999px] md:order-none md:w-72">
+        <SearchField variant="secondary" />
+      </div>
+
+      <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <LanguageSwitcher />
+        <ThemeSwitcher />
         <Button
           isIconOnly
           variant="ghost"
+          className="size-9 min-w-0 rounded-full border border-border bg-surface sm:size-10"
           aria-label={t('notifications.label')}
           icon={<TbBell className="size-5" />}
         />
-        <LanguageSwitcher />
-        <ThemeSwitcher />
         <Dropdown
           aria-label={t('topbar.userMenu')}
           items={profileItems}
           trigger={
             <Button
               isIconOnly
-              variant="ghost"
+              className="size-9 min-w-0 rounded-full sm:size-10"
               aria-label={t('topbar.userMenu')}
               icon={<TbUser className="size-5" />}
             />

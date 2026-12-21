@@ -14,6 +14,7 @@ export default function ThemeSwitcher() {
     <Button
       isIconOnly
       variant="ghost"
+      className="size-9 min-w-0 rounded-full border border-border bg-surface sm:size-10"
       aria-label={isDark ? t('theme.switchToLight') : t('theme.switchToDark')}
       icon={isDark ? <TbSun className="size-5" /> : <TbMoon className="size-5" />}
       onPress={toggleTheme}

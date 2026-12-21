@@ -11,7 +11,10 @@
     "customers": "العملاء",
     "analytics": "التحليلات",
     "marketing": "التسويق",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "menu": "قائمة الطعام",
+    "team": "الفريق",
+    "admin": "المسؤول"
   },
   "actions": {
     "add": "إضافة",
@@ -62,7 +65,11 @@
   "sidebar": {
     "label": "التنقل الرئيسي",
     "collapse": "تصغير النافذة",
-    "expand": "توسيع النافذة"
+    "expand": "توسيع النافذة",
+    "sections": {
+      "main": "الرئيسية",
+      "management": "الإدارة"
+    }
   },
   "topbar": {
     "openMenu": "فتح القائمة",

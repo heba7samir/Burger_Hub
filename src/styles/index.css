@@ -32,6 +32,36 @@ html[lang="ar"] body {
   translate: 100%;
 }
 
+/* Desktop sidebar: the active item is a "tab" that merges into the content panel.
+   The two pseudo-elements draw the concave corners above and below it; they are filled with the
+   panel colour (--background) and cut by a quarter circle centred on the sidebar side. */
+.nav-tab {
+  --notch: 1.5rem;
+}
+.nav-tab::before,
+.nav-tab::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  width: var(--notch);
+  height: var(--notch);
+  pointer-events: none;
+}
+.nav-tab::before {
+  bottom: calc(100% - 0.5px);
+  background: radial-gradient(circle at top left, transparent calc(var(--notch) - 0.5px), var(--background) var(--notch));
+}
+.nav-tab::after {
+  top: calc(100% - 0.5px);
+  background: radial-gradient(circle at bottom left, transparent calc(var(--notch) - 0.5px), var(--background) var(--notch));
+}
+[dir="rtl"] .nav-tab::before {
+  background: radial-gradient(circle at top right, transparent calc(var(--notch) - 0.5px), var(--background) var(--notch));
+}
+[dir="rtl"] .nav-tab::after {
+  background: radial-gradient(circle at bottom right, transparent calc(var(--notch) - 0.5px), var(--background) var(--notch));
+}
+
 /* Smoother drawer animation */
 .drawer__content {
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
