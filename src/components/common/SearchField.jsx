@@ -1,8 +1,7 @@
+
 import { SearchField as HeroSearchField } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 
-// Search box with a clear button. onChange receives the string.
-// Debounce in the caller (the page's filter hook), not here.
 export default function SearchField({
   placeholder,
   'aria-label': ariaLabel,
@@ -11,15 +10,23 @@ export default function SearchField({
 }) {
   const { t } = useTranslation()
 
+  const searchText = t('actions.search')
+
   return (
     <HeroSearchField
-      aria-label={ariaLabel ?? t('actions.search')}
+      aria-label={ariaLabel || searchText}
       fullWidth={fullWidth}
+      className="rounded-[2px]"
       {...props}
     >
-      <HeroSearchField.Group>
+      <HeroSearchField.Group className="rounded-[2px]">
         <HeroSearchField.SearchIcon />
-        <HeroSearchField.Input placeholder={placeholder ?? t('actions.search')} />
+
+        <HeroSearchField.Input
+          placeholder={placeholder || searchText}
+          className="rounded-[2px]"
+        />
+
         <HeroSearchField.ClearButton />
       </HeroSearchField.Group>
     </HeroSearchField>

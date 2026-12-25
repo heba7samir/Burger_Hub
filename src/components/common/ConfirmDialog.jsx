@@ -20,7 +20,7 @@ export default function ConfirmDialog({
   return (
     <AlertDialog.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
       <AlertDialog.Container>
-        <AlertDialog.Dialog className="sm:max-w-[420px]">
+       <AlertDialog.Dialog className="sm:max-w-[420px] rounded-[2px]">
           <AlertDialog.Header>
             <AlertDialog.Icon status={status} />
             <AlertDialog.Heading>{title}</AlertDialog.Heading>

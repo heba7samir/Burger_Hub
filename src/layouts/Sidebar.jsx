@@ -9,8 +9,8 @@ import { navGroups, navItems } from './navItems'
 
 // Shared look of every row in the sidebar (nav links and the collapse button).
 const itemClass = 'flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium'
-const idleItemClass = 'text-muted hover:bg-default hover:text-foreground'
-
+const idleItemClass =
+  'text-sidebar-foreground hover:bg-white/10 hover:text-white'
 // The active page in the desktop sidebar is a "tab" that merges into the content panel
 // (the curves come from .nav-tab in styles/index.css).
 const tabClass = 'nav-tab relative -me-3 rounded-e-none bg-background text-accent-soft-foreground'
@@ -55,7 +55,7 @@ function NavLeaf({ item, collapsed, tab, onNavigate }) {
         role="link"
         aria-disabled="true"
         title={collapsed ? label : undefined}
-        className={cn(itemClass, collapsed && 'justify-center px-0', 'cursor-not-allowed text-muted opacity-50')}
+        className={cn(itemClass, collapsed && 'justify-center px-0', 'cursor-not-allowed text-sidebar-muted opacity-50')}
       >
         {content}
       </a>
@@ -191,7 +191,7 @@ function SidebarContent({
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
           <TbBurger className="size-5" />
         </span>
-        {!collapsed && <span className="truncate text-base font-semibold">{t('app.name')}</span>}
+        {!collapsed && <span className="truncate text-base font-semibold text-sidebar-foreground">{t('app.name')}</span>}
       </div>
 
       {onToggleCollapse && (
@@ -238,7 +238,7 @@ function SidebarContent({
                 // No room for the label: a short divider separates the groups instead.
                 index > 0 && <hr className="mx-auto my-2 w-6 border-border" />
               ) : (
-                <p className="px-3 pb-1 pt-4 text-xs font-semibold text-muted">{sectionLabel}</p>
+               <p className="px-3 pb-1 pt-4 text-xs font-semibold text-sidebar-muted">{sectionLabel}</p>
               )}
               <ul aria-label={sectionLabel} className="flex flex-col gap-1">
                 {entries.map((entry) =>
@@ -278,7 +278,7 @@ export default function Sidebar({ isDrawerOpen, onDrawerOpenChange }) {
   return (
     <>
       <aside
-        className="sticky top-0 hidden h-dvh shrink-0 flex-col bg-surface transition-[width] duration-300 ease-in-out lg:flex"
+        className="sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar transition-[width] duration-300 ease-in-out lg:flex"
         style={{
           width: collapsed ? 'var(--sidebar-width-collapsed)' : 'var(--sidebar-width)',
         }}
@@ -287,7 +287,7 @@ export default function Sidebar({ isDrawerOpen, onDrawerOpenChange }) {
       </aside>
 
       {/* Mobile rail: the arrow points the way the drawer will move (toward the end edge). */}
-      <aside className="fixed inset-y-0 start-0 z-30 flex w-(--rail-width) flex-col bg-surface lg:hidden">
+      <aside className="fixed inset-y-0 start-0 z-30 flex w-(--rail-width) flex-col bg-sidebar lg:hidden">
         <SidebarContent
           collapsed
           compact
@@ -301,7 +301,10 @@ export default function Sidebar({ isDrawerOpen, onDrawerOpenChange }) {
           mirrors it. The arrow points the way the drawer moves when it closes (toward the start edge). */}
       <Drawer.Backdrop isOpen={isDrawerOpen} onOpenChange={onDrawerOpenChange} className="lg:hidden">
         <Drawer.Content placement="left">
-          <Drawer.Dialog aria-label={t('sidebar.label')} className="flex w-72 max-w-[85vw] flex-col bg-surface p-0">
+         <Drawer.Dialog
+  aria-label={t('sidebar.label')}
+  className="flex w-72 max-w-[85vw] flex-col bg-sidebar p-0"
+>
             <SidebarContent
               animated
               onNavigate={() => onDrawerOpenChange(false)}

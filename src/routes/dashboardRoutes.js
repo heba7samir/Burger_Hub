@@ -10,6 +10,7 @@ const Customers = lazy(() => import('@/pages/dashboard/Customers'))
 const Analytics = lazy(() => import('@/pages/dashboard/Analytics'))
 const Marketing = lazy(() => import('@/pages/dashboard/Marketing'))
 const Settings = lazy(() => import('@/pages/dashboard/Settings'))
+const ComponentsPreview = lazy(() => import('@/pages/ComponentsPreview'))
 
 // Children of <DashboardLayout />.
 export const dashboardRoutes = [
@@ -21,4 +22,5 @@ export const dashboardRoutes = [
   { path: PATHS.analytics, Component: Analytics },
   { path: PATHS.marketing, Component: Marketing },
   { path: PATHS.settings, Component: Settings },
+  { path: '/components-preview', Component: ComponentsPreview },
 ]

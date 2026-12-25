@@ -1,8 +1,12 @@
-import { Description, FieldError, Label, ListBox, Select as HeroSelect } from '@heroui/react'
 
-// Single-select dropdown driven by an `options` array: [{ value, label }].
-// Labels must already be translated by the caller.
-// `value` / `onChange(value)` work with react-hook-form's Controller ('' counts as empty).
+import {
+  Description,
+  FieldError,
+  Label,
+  ListBox,
+  Select as HeroSelect,
+} from '@heroui/react'
+
 export default function Select({
   label,
   description,
@@ -22,20 +26,31 @@ export default function Select({
       value={value === '' ? null : value}
       {...props}
     >
+      {/* Label */}
       {label && <Label>{label}</Label>}
-      <HeroSelect.Trigger>
+
+      {/* Select Trigger */}
+      <HeroSelect.Trigger className="rounded-[2px]">
         <HeroSelect.Value />
         <HeroSelect.Indicator />
       </HeroSelect.Trigger>
+
+      {/* Validation Message or Description */}
       {error ? (
         <FieldError>{error}</FieldError>
       ) : (
         description && <Description>{description}</Description>
       )}
-      <HeroSelect.Popover>
-        <ListBox>
+
+      {/* Dropdown Options */}
+     <HeroSelect.Popover className="rounded-[2px]">
+  <ListBox className="rounded-[2px]">
           {options.map((option) => (
-            <ListBox.Item key={option.value} id={option.value} textValue={option.label}>
+            <ListBox.Item
+              key={option.value}
+              id={option.value}
+              textValue={option.label}
+            >
               {option.label}
               <ListBox.ItemIndicator />
             </ListBox.Item>

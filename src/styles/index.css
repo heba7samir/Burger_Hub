@@ -71,3 +71,68 @@ html[lang="ar"] body {
   transition-duration: 350ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* Toast Icon Colors */
+[data-sonner-toast][data-type='success'] [data-icon] {
+  color: #16A34A !important;
+}
+
+[data-sonner-toast][data-type='error'] [data-icon] {
+  color: #DC2626 !important;
+}
+
+[data-sonner-toast][data-type='warning'] [data-icon] {
+  color: #D97706 !important;
+}
+
+[data-sonner-toast][data-type='info'] [data-icon] {
+  color: #2563EB !important;
+}
+
+/* Animated Toast Progress Bar */
+[data-sonner-toast] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-sonner-toast]::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 4px;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: toast-progress 4s linear forwards;
+}
+
+[dir='rtl'] [data-sonner-toast]::after {
+  transform-origin: right;
+}
+
+/* Progress Colors */
+[data-sonner-toast][data-type='success']::after {
+  background: #16A34A;
+}
+
+[data-sonner-toast][data-type='error']::after {
+  background: #DC2626;
+}
+
+[data-sonner-toast][data-type='warning']::after {
+  background: #D97706;
+}
+
+[data-sonner-toast][data-type='info']::after {
+  background: #2563EB;
+}
+
+@keyframes toast-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+[data-sonner-toast]:hover::after {
+  animation-play-state: paused;
+}
