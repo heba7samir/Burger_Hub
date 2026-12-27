@@ -102,5 +102,29 @@
     "settings": {
       "description": "Configure restaurant and dashboard preferences."
     }
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Use your admin account to open the dashboard.",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "invalidCredentials": "Incorrect email or password.",
+    "sessionExpired": "Your session has ended. Please sign in again.",
+    "logoutFailed": "Couldn't sign out. Please try again."
+  },
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "server": "Something went wrong on the server. Please try again later.",
+    "forbidden": "You don't have permission to do this.",
+    "tooManyAttempts": "Too many attempts. Please wait a moment and try again.",
+    "unexpectedResponse": "The server sent an unexpected response.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalidEmail": "Enter a valid email address"
   }
 }

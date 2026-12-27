@@ -6,7 +6,8 @@ import Input from './Input'
 //   <FormField control={control} name="price" label="Price" />
 //   <FormField control={control} name="category" component={Select} options={...} />
 // Validation messages in Zod schemas are i18n keys (e.g. 'validation.required'),
-// translated here so errors switch language with the app.
+// translated here so errors switch language with the app. Messages that are not keys (for example
+// field errors sent by the API) are shown as they are.
 export default function FormField({ control, name, component: Control = Input, ...props }) {
   const { t } = useTranslation()
 
@@ -21,7 +22,11 @@ export default function FormField({ control, name, component: Control = Input, .
           value={field.value}
           onChange={field.onChange}
           onBlur={field.onBlur}
-          error={fieldState.error?.message ? t(fieldState.error.message) : undefined}
+          error={
+            fieldState.error?.message
+              ? t(fieldState.error.message, { defaultValue: fieldState.error.message })
+              : undefined
+          }
         />
       )}
     />

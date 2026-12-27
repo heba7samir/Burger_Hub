@@ -4,19 +4,21 @@ import { useTranslation } from 'react-i18next'
 import { Button, Dropdown, SearchField } from '@/components/common'
 import LanguageSwitcher from '@/components/dashboard/LanguageSwitcher'
 import ThemeSwitcher from '@/components/dashboard/ThemeSwitcher'
+import { useLogout } from '@/hooks/useAuth'
 import { navItems } from './navItems'
 
-// UI-only for now: search, notifications and the profile menu do nothing yet.
+// UI-only for now: search, notifications and the "Profile" item do nothing yet. "Sign out" is wired to the API.
 // The search box is a single element: on desktop it sits in the row, below md it wraps to its own row.
 export default function Topbar() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const current = navItems.find((item) => item.path === pathname)
+  const logout = useLogout()
 
   const profileItems = [
     { key: 'profile', label: t('topbar.profile'), icon: <TbUser /> },
     { key: 'separator', separator: true },
-    { key: 'signOut', label: t('topbar.signOut'), icon: <TbLogout /> },
+    { key: 'signOut', label: t('topbar.signOut'), icon: <TbLogout />, isDisabled: logout.isPending },
   ]
 
   return (
@@ -43,11 +45,13 @@ export default function Topbar() {
         <Dropdown
           aria-label={t('topbar.userMenu')}
           items={profileItems}
+          onAction={(key) => key === 'signOut' && logout.mutate()}
           trigger={
             <Button
               isIconOnly
               className="size-9 min-w-0 rounded-full sm:size-10"
               aria-label={t('topbar.userMenu')}
+              isLoading={logout.isPending}
               icon={<TbUser className="size-5" />}
             />
           }

@@ -1,5 +1,6 @@
 // Single source of truth for dashboard URLs.
 export const PATHS = {
+  login: '/login',
   overview: '/dashboard',
   orders: '/orders',
   products: '/products',
