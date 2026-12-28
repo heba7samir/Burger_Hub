@@ -126,5 +126,9 @@
   "validation": {
     "required": "This field is required",
     "invalidEmail": "Enter a valid email address"
-  }
+  },
+"admin": "Admins",
+"admins": {
+  "description": "Manage administrator accounts and permissions."
+}
 }

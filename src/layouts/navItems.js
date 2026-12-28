@@ -29,7 +29,7 @@ export const navItems = [
   { key: 'customers', section: 'main', path: PATHS.customers, icon: TbUsers },
   { key: 'analytics', section: 'management', path: PATHS.analytics, icon: TbChartBar },
   { key: 'marketing', section: 'management', path: PATHS.marketing, icon: TbSpeakerphone },
-  { key: 'admin', section: 'management', group: 'team', icon: TbUserShield },
+ { key: 'admin', section: 'management', group: 'team', path: PATHS.admins, icon: TbUserShield },
   { key: 'settings', section: 'management', path: PATHS.settings, icon: TbSettings },
 ]
 

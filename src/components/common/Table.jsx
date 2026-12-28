@@ -1,28 +1,113 @@
+import { useEffect, useRef } from 'react'
+import { FiCheck, FiMinus } from 'react-icons/fi'
+
+function SelectionCheckbox({ checked, indeterminate = false, onChange }) {
+  const checkboxRef = useRef(null)
+
+  useEffect(() => {
+    if (checkboxRef.current) {
+      checkboxRef.current.indeterminate = indeterminate
+    }
+  }, [indeterminate])
+
+  return (
+    <input
+      ref={checkboxRef}
+      type="checkbox"
+      checked={checked}
+      onChange={onChange}
+      className="
+        size-4 cursor-pointer appearance-none rounded-full
+        border border-muted bg-transparent
+        checked:border-brand checked:bg-brand
+        indeterminate:border-brand indeterminate:bg-brand
+        focus-visible:outline-2 focus-visible:outline-offset-2
+        focus-visible:outline-brand
+      "
+    />
+  )
+}
+
 export default function Table({
   columns = [],
   data = [],
   rowKey = 'id',
   className = '',
+  selectable = false,
+  selectedIds = [],
+  onSelectionChange,
+  emptyMessage = 'No data available',
+  headerClassName = '',
 }) {
+  const visibleIds = data.map((row, index) => row[rowKey] ?? index)
+
+  const selectedVisibleCount = visibleIds.filter((id) =>
+    selectedIds.includes(id),
+  ).length
+
+  const allSelected =
+    visibleIds.length > 0 && selectedVisibleCount === visibleIds.length
+
+  const isIndeterminate =
+    selectedVisibleCount > 0 && selectedVisibleCount < visibleIds.length
+
+  const handleSelectAll = () => {
+    if (!onSelectionChange) return
+
+    if (allSelected) {
+      onSelectionChange(
+        selectedIds.filter((id) => !visibleIds.includes(id)),
+      )
+      return
+    }
+
+    onSelectionChange([...new Set([...selectedIds, ...visibleIds])])
+  }
+
+  const handleSelectRow = (id) => {
+    if (!onSelectionChange) return
+
+    const isSelected = selectedIds.includes(id)
+
+    onSelectionChange(
+      isSelected
+        ? selectedIds.filter((selectedId) => selectedId !== id)
+        : [...selectedIds, id],
+    )
+  }
+
   return (
     <div
       className={`
-        overflow-x-auto
-        rounded-[2px]
-        border border-border
-        bg-card
+        w-full overflow-x-auto rounded-[6px]
+        border border-border bg-card
         ${className}
       `}
     >
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full min-w-[760px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-border bg-surface">
-            {columns.map((column) => (
+          <tr className={`border-b border-border ${headerClassName || 'bg-surface'}`}>
+            {columns.map((column, index) => (
               <th
                 key={column.key}
-                className="px-5 py-4 text-start font-semibold text-foreground whitespace-nowrap"
+                className="
+                  whitespace-nowrap px-5 py-4 text-start
+                  text-xs font-semibold uppercase tracking-wide
+                  text-foreground
+                "
               >
-                {column.label}
+                {selectable && index === 0 ? (
+                  <div className="flex items-center gap-3">
+                    <SelectionCheckbox
+                      checked={allSelected}
+                      indeterminate={isIndeterminate}
+                      onChange={handleSelectAll}
+                    />
+                    <span>{column.label}</span>
+                  </div>
+                ) : (
+                  column.label
+                )}
               </th>
             ))}
           </tr>
@@ -30,30 +115,56 @@ export default function Table({
 
         <tbody>
           {data.length > 0 ? (
-            data.map((row, index) => (
-              <tr
-                key={row[rowKey] ?? index}
-                className="border-b border-border last:border-b-0 hover:bg-surface/60 transition-colors"
-              >
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className="px-5 py-4 text-muted whitespace-nowrap"
-                  >
-                    {column.render
-                      ? column.render(row)
-                      : row[column.key]}
-                  </td>
-                ))}
-              </tr>
-            ))
+            data.map((row, rowIndex) => {
+              const id = row[rowKey] ?? rowIndex
+              const isSelected = selectedIds.includes(id)
+
+              return (
+                <tr
+                  key={id}
+                  className="
+                    border-b border-border last:border-b-0
+                    transition-colors hover:bg-surface/60
+                  "
+                >
+                  {columns.map((column, columnIndex) => (
+                    <td
+                      key={column.key}
+                      className="
+                        whitespace-nowrap px-5 py-4
+                        text-sm text-muted
+                      "
+                    >
+                      {selectable && columnIndex === 0 ? (
+                        <div className="flex items-center gap-3">
+                          <SelectionCheckbox
+                            checked={isSelected}
+                            onChange={() => handleSelectRow(id)}
+                          />
+
+                          <span>
+                            {column.render
+                              ? column.render(row)
+                              : row[column.key]}
+                          </span>
+                        </div>
+                      ) : column.render ? (
+                        column.render(row)
+                      ) : (
+                        row[column.key]
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              )
+            })
           ) : (
             <tr>
               <td
                 colSpan={columns.length || 1}
                 className="px-5 py-10 text-center text-muted"
               >
-                No data available
+                {emptyMessage}
               </td>
             </tr>
           )}
