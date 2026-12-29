@@ -1,3 +1,4 @@
+
 import { useEffect, useRef } from 'react'
 import { FiCheck, FiMinus } from 'react-icons/fi'
 
@@ -38,6 +39,7 @@ export default function Table({
   onSelectionChange,
   emptyMessage = 'No data available',
   headerClassName = '',
+  highlightRow = () => false,
 }) {
   const visibleIds = data.map((row, index) => row[rowKey] ?? index)
 
@@ -118,22 +120,30 @@ export default function Table({
             data.map((row, rowIndex) => {
               const id = row[rowKey] ?? rowIndex
               const isSelected = selectedIds.includes(id)
+              const isHighlighted = highlightRow(row)
 
               return (
                 <tr
                   key={id}
-                  className="
+                  className={`
                     border-b border-border last:border-b-0
-                    transition-colors hover:bg-surface/60
-                  "
+                    transition-colors duration-200
+                    ${
+                      isHighlighted
+                        ? 'bg-brand/10 ring-1 ring-inset ring-brand/30'
+                        : 'hover:bg-brand/10'
+                    }
+                  `}
                 >
                   {columns.map((column, columnIndex) => (
                     <td
                       key={column.key}
-                      className="
+                      className={`
                         whitespace-nowrap px-5 py-4
                         text-sm text-muted
-                      "
+                        transition-colors duration-200
+                        ${isHighlighted ? 'bg-brand/10' : ''}
+                      `}
                     >
                       {selectable && columnIndex === 0 ? (
                         <div className="flex items-center gap-3">
