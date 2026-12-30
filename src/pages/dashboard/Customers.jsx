@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   FiUsers,
   FiUserPlus,
@@ -10,9 +11,6 @@ import {
   FiCheck,
   FiChevronLeft,
   FiChevronRight,
-  FiEye,
-  FiEdit2,
-  FiTrash2,
   FiX,
 } from 'react-icons/fi'
 import { toast } from 'sonner'
@@ -21,8 +19,9 @@ import {
   Button,
   Card,
   Modal,
-  Table,
 } from '@/components/common'
+
+import ModernDataTable from '@/components/common/ModernDataTable'
 
 import {
   getCustomers,
@@ -34,7 +33,7 @@ import {
 
 const PAGE_SIZE = 5
 
-const filters = ['All', 'Recent']
+const FILTERS = ['All', 'Recent']
 
 const initialForm = {
   name: '',
@@ -44,30 +43,65 @@ const initialForm = {
   password_confirmation: '',
 }
 
-const getErrorMessage = (error) =>
-  error?.response?.data?.message || 'Something went wrong. Please try again.'
-
-const formatDate = (date) => {
+const formatDate = (date, language) => {
   if (!date) return '—'
 
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(date))
+  const parsedDate = new Date(date)
+
+  if (Number.isNaN(parsedDate.getTime())) return '—'
+
+  return new Intl.DateTimeFormat(
+    language.startsWith('ar') ? 'ar-EG-u-nu-latn' : 'en-GB',
+    {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    },
+  ).format(parsedDate)
 }
 
 const isRecentCustomer = (date) => {
   if (!date) return false
 
   const customerDate = new Date(date)
+
+  if (Number.isNaN(customerDate.getTime())) return false
+
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
   return customerDate >= thirtyDaysAgo
 }
 
+const getErrorMessage = (error, t) => {
+  if (error?.response?.status === 403) {
+    return t('errors.forbidden')
+  }
+
+  if (error?.response?.status === 401) {
+    return t('errors.unauthorized', {
+      defaultValue: t('errors.generic'),
+    })
+  }
+
+  return (
+    error?.response?.data?.message ||
+    error?.message ||
+    t('errors.generic')
+  )
+}
+
+const getCustomersPayload = (response) => {
+  const data = response?.data?.data ?? response?.data ?? response
+
+  return Array.isArray(data) ? data : []
+}
+
 export default function Customers() {
+  const { t, i18n } = useTranslation()
+
+  const isRTL = i18n.language.startsWith('ar')
+
   // Customers data
   const [customers, setCustomers] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -100,45 +134,45 @@ export default function Customers() {
 
   // Fetch customers
   const fetchCustomers = useCallback(async () => {
-    setIsLoading(true)
-
     try {
-      const data = await getCustomers()
-      setCustomers(Array.isArray(data) ? data : [])
+      const response = await getCustomers()
+      const data = getCustomersPayload(response)
+
+      setCustomers(data)
+      return data
     } catch (error) {
-      toast.error(getErrorMessage(error))
-    } finally {
-      setIsLoading(false)
+      toast.error(getErrorMessage(error, t))
+      return null
     }
-  }, [])
+  }, [t])
 
- useEffect(() => {
-  let isMounted = true
+  useEffect(() => {
+    let isMounted = true
 
-  const loadCustomers = async () => {
-    try {
-      const data = await getCustomers()
+    const loadCustomers = async () => {
+      try {
+        const response = await getCustomers()
 
-      if (isMounted) {
-        setCustomers(Array.isArray(data) ? data : [])
-      }
-    } catch (error) {
-      if (isMounted) {
-        toast.error(getErrorMessage(error))
-      }
-    } finally {
-      if (isMounted) {
-        setIsLoading(false)
+        if (isMounted) {
+          setCustomers(getCustomersPayload(response))
+        }
+      } catch (error) {
+        if (isMounted) {
+          toast.error(getErrorMessage(error, t))
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
       }
     }
-  }
 
-  loadCustomers()
+    loadCustomers()
 
-  return () => {
-    isMounted = false
-  }
-}, [])
+    return () => {
+      isMounted = false
+    }
+  }, [t])
 
   // Search and filter
   const filteredCustomers = useMemo(() => {
@@ -239,7 +273,7 @@ export default function Customers() {
 
   // Create / Update customer
   const handleSubmit = async (event) => {
-   event?.preventDefault()
+    event?.preventDefault()
 
     const payload = {
       name: formData.name.trim(),
@@ -248,23 +282,23 @@ export default function Customers() {
     }
 
     if (!payload.name || !payload.email || !payload.phone) {
-      toast.error('Please fill in all required fields.')
+      toast.error(t('customers.validation.required'))
       return
     }
 
     if (!editingCustomer) {
       if (!formData.password) {
-        toast.error('Password is required.')
+        toast.error(t('customers.validation.passwordRequired'))
         return
       }
 
       if (formData.password.length < 8) {
-        toast.error('Password must be at least 8 characters.')
+        toast.error(t('customers.validation.passwordMin'))
         return
       }
 
       if (formData.password !== formData.password_confirmation) {
-        toast.error('Passwords do not match.')
+        toast.error(t('customers.validation.passwordMismatch'))
         return
       }
 
@@ -278,10 +312,10 @@ export default function Customers() {
     try {
       if (editingCustomer) {
         await updateCustomer(editingCustomer.id, payload)
-        toast.success('Customer updated successfully.')
+        toast.success(t('customers.messages.updated'))
       } else {
         await createCustomer(payload)
-        toast.success('Customer created successfully.')
+        toast.success(t('customers.messages.created'))
       }
 
       setIsFormOpen(false)
@@ -290,6 +324,8 @@ export default function Customers() {
       setPage(1)
       setSearch('')
       setActiveFilter('All')
+      setSelectedIds([])
+
       await fetchCustomers()
     } catch (error) {
       const errors = error?.response?.data?.errors
@@ -305,7 +341,7 @@ export default function Customers() {
         )
       }
 
-      toast.error(getErrorMessage(error))
+      toast.error(getErrorMessage(error, t))
     } finally {
       setIsSaving(false)
     }
@@ -318,10 +354,12 @@ export default function Customers() {
     setIsDetailsLoading(true)
 
     try {
-      const data = await getCustomer(customer.id)
+      const response = await getCustomer(customer.id)
+      const data = response?.data?.data ?? response?.data ?? response
+
       setSelectedCustomer(data)
     } catch (error) {
-      toast.error(getErrorMessage(error))
+      toast.error(getErrorMessage(error, t))
     } finally {
       setIsDetailsLoading(false)
     }
@@ -342,123 +380,22 @@ export default function Customers() {
     try {
       await deleteCustomer(customerToDelete.id)
 
-      toast.success('Customer deleted successfully.')
+      toast.success(t('customers.messages.deleted'))
 
       setIsDeleteOpen(false)
       setCustomerToDelete(null)
+
       setSelectedIds((current) =>
         current.filter((id) => id !== customerToDelete.id),
       )
 
       await fetchCustomers()
     } catch (error) {
-      toast.error(getErrorMessage(error))
+      toast.error(getErrorMessage(error, t))
     } finally {
       setIsDeleting(false)
     }
   }
-
-  // Table columns
-  const columns = [
-    {
-      key: 'name',
-      label: 'Customer',
-      render: (customer) => (
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="
-            flex size-10 shrink-0 items-center justify-center
-            rounded-full bg-brand/10 text-sm font-semibold text-brand
-          ">
-            {customer.name?.charAt(0)?.toUpperCase() || '?'}
-          </div>
-
-          <div className="min-w-0">
-            <p className="truncate font-medium text-foreground">
-              {customer.name}
-            </p>
-            <p className="truncate text-xs text-muted">
-              {customer.email}
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'phone',
-      label: 'Phone',
-      render: (customer) => (
-        <span className="text-sm text-foreground">
-          {customer.phone || '—'}
-        </span>
-      ),
-    },
-    {
-      key: 'role',
-      label: 'Role',
-      render: (customer) => (
-        <span className="
-          inline-flex rounded-full bg-brand/10
-          px-3 py-1 text-xs font-medium text-brand
-        ">
-          {Array.isArray(customer.role)
-            ? customer.role.join(', ')
-            : customer.role || 'Customer'}
-        </span>
-      ),
-    },
-    {
-      key: 'created_at',
-      label: 'Joined Date',
-      render: (customer) => (
-        <span className="whitespace-nowrap text-sm text-muted">
-          {formatDate(customer.created_at)}
-        </span>
-      ),
-    },
-    {
-      key: 'actions',
-      label: 'Actions',
-      render: (customer) => (
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => handleViewDetails(customer)}
-            title="View details"
-            className="
-              flex size-8 items-center justify-center rounded-lg
-              text-muted transition-colors hover:bg-brand/10 hover:text-brand
-            "
-          >
-            <FiEye className="size-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleOpenEdit(customer)}
-            title="Edit customer"
-            className="
-              flex size-8 items-center justify-center rounded-lg
-              text-muted transition-colors hover:bg-brand/10 hover:text-brand
-            "
-          >
-            <FiEdit2 className="size-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleOpenDelete(customer)}
-            title="Delete customer"
-            className="
-              flex size-8 items-center justify-center rounded-lg
-              text-muted transition-colors hover:bg-danger/10 hover:text-danger
-            "
-          >
-            <FiTrash2 className="size-4" />
-          </button>
-        </div>
-      ),
-    },
-  ]
 
   return (
     <div className="space-y-6 pb-8">
@@ -470,11 +407,11 @@ export default function Customers() {
       ">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            Customers
+            {t('customers.title')}
           </h1>
 
           <p className="mt-1 text-sm text-muted">
-            Manage your restaurant customers
+            {t('customers.description')}
           </p>
         </div>
 
@@ -482,7 +419,7 @@ export default function Customers() {
           icon={<FiPlus />}
           onPress={handleOpenAdd}
         >
-          Add Customer
+          {t('customers.addCustomer')}
         </Button>
       </header>
 
@@ -506,7 +443,7 @@ export default function Customers() {
               rounded-full bg-brand/10
               px-2.5 py-1 text-xs font-medium text-brand
             ">
-              Total
+              {t('customers.total')}
             </span>
           </div>
 
@@ -516,7 +453,7 @@ export default function Customers() {
             </h2>
 
             <p className="text-sm text-muted">
-              Total Customers
+              {t('customers.totalCustomers')}
             </p>
           </div>
         </Card>
@@ -538,7 +475,7 @@ export default function Customers() {
               rounded-full bg-success/10
               px-2.5 py-1 text-xs font-medium text-success
             ">
-              Recent
+              {t('customers.recent')}
             </span>
           </div>
 
@@ -548,7 +485,7 @@ export default function Customers() {
             </h2>
 
             <p className="text-sm text-muted">
-              New Customers (30 days)
+              {t('customers.newCustomers')}
             </p>
           </div>
         </Card>
@@ -577,7 +514,7 @@ export default function Customers() {
               type="text"
               value={search}
               onChange={(event) => handleSearchChange(event.target.value)}
-              placeholder="Search by name, email or phone..."
+              placeholder={t('customers.searchPlaceholder')}
               className="
                 h-full w-full bg-transparent
                 text-sm text-foreground outline-none
@@ -590,7 +527,7 @@ export default function Customers() {
                 type="button"
                 onClick={() => handleSearchChange('')}
                 className="text-muted hover:text-foreground"
-                aria-label="Clear search"
+                aria-label={t('customers.actions.clearSearch')}
               >
                 <FiX className="size-4" />
               </button>
@@ -615,7 +552,7 @@ export default function Customers() {
             >
               <FiSliders className="size-4" />
 
-              Filter
+              {t('actions.filter')}
 
               <FiChevronDown
                 className={`
@@ -634,10 +571,10 @@ export default function Customers() {
                 <p className="
                   px-3 py-2 text-xs font-semibold text-muted
                 ">
-                  Filter customers
+                  {t('customers.filterTitle')}
                 </p>
 
-                {filters.map((filter) => {
+                {FILTERS.map((filter) => {
                   const isActive = activeFilter === filter
 
                   return (
@@ -656,7 +593,7 @@ export default function Customers() {
                         }
                       `}
                     >
-                      {filter}
+                      {t(`customers.filters.${filter.toLowerCase()}`)}
 
                       {isActive && (
                         <FiCheck className="size-4 text-brand" />
@@ -672,7 +609,7 @@ export default function Customers() {
 
         {/* Results Count */}
         <p className="text-xs text-muted">
-          {filteredCustomers.length} customers found
+          {t('customers.found', { count: filteredCustomers.length })}
         </p>
 
         {/* Customers Table */}
@@ -681,29 +618,19 @@ export default function Customers() {
             rounded-xl border border-border bg-card
             px-4 py-12 text-center text-sm text-muted
           ">
-            Loading customers...
+            {t('customers.loading')}
           </div>
         ) : (
-        <Table
-  columns={columns}
-  data={paginatedCustomers}
-  rowKey="id"
-  emptyMessage="No customers found"
-
-  highlightRow={(customer) => {
-    const query = search.trim().toLowerCase()
-
-    if (!query) return false
-
-    return [
-      customer.name,
-      customer.email,
-      customer.phone,
-    ].some((value) =>
-      String(value ?? '').toLowerCase().includes(query)
-    )
-  }}
-/>
+          <ModernDataTable
+            type="customer"
+            data={paginatedCustomers}
+            rowKey="id"
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+            onView={handleViewDetails}
+            onEdit={handleOpenEdit}
+            onDelete={handleOpenDelete}
+          />
         )}
 
         {/* Table Footer */}
@@ -712,9 +639,11 @@ export default function Customers() {
           sm:flex-row sm:items-center sm:justify-between
         ">
           <p className="text-sm text-muted">
-            {selectedIds.filter((id) =>
-              customers.some((customer) => customer.id === id),
-            ).length} selected
+            {t('customers.selected', {
+              count: selectedIds.filter((id) =>
+                customers.some((customer) => customer.id === id),
+              ).length,
+            })}
           </p>
 
           <div className="
@@ -722,16 +651,16 @@ export default function Customers() {
             sm:justify-end
           ">
             <p className="text-xs text-muted">
-              Showing{' '}
-              {filteredCustomers.length === 0
-                ? 0
-                : (currentPage - 1) * PAGE_SIZE + 1}
-              {'–'}
-              {Math.min(
-                currentPage * PAGE_SIZE,
-                filteredCustomers.length,
-              )}
-              {' '}of {filteredCustomers.length}
+              {t('pagination.summary', {
+                from: filteredCustomers.length === 0
+                  ? 0
+                  : (currentPage - 1) * PAGE_SIZE + 1,
+                to: Math.min(
+                  currentPage * PAGE_SIZE,
+                  filteredCustomers.length,
+                ),
+                total: filteredCustomers.length,
+              })}
             </p>
 
             <div className="flex items-center gap-2">
@@ -746,15 +675,18 @@ export default function Customers() {
                   hover:border-brand hover:text-brand
                   disabled:cursor-not-allowed disabled:opacity-40
                 "
-                aria-label="Previous page"
+                aria-label={t('pagination.previous')}
               >
-                <FiChevronLeft />
+                {isRTL ? <FiChevronRight /> : <FiChevronLeft />}
               </button>
 
               <span className="
                 min-w-12 text-center text-sm text-foreground
               ">
-                {currentPage} / {totalPages}
+                {t('pagination.page', {
+                  current: currentPage,
+                  total: totalPages,
+                })}
               </span>
 
               <button
@@ -768,9 +700,9 @@ export default function Customers() {
                   hover:border-brand hover:text-brand
                   disabled:cursor-not-allowed disabled:opacity-40
                 "
-                aria-label="Next page"
+                aria-label={t('pagination.next')}
               >
-                <FiChevronRight />
+                {isRTL ? <FiChevronLeft /> : <FiChevronRight />}
               </button>
             </div>
           </div>
@@ -782,26 +714,30 @@ export default function Customers() {
       <Modal
         isOpen={isFormOpen}
         onOpenChange={setIsFormOpen}
-        title={editingCustomer ? 'Edit Customer' : 'Add Customer'}
+        title={
+          editingCustomer
+            ? t('customers.form.editTitle')
+            : t('customers.form.addTitle')
+        }
         footer={
           <>
             <Button
               variant="tertiary"
               onPress={() => setIsFormOpen(false)}
             >
-              Cancel
+              {t('actions.cancel')}
             </Button>
 
             <Button
-  onPress={() => handleSubmit()}
-  isDisabled={isSaving}
->
-  {isSaving
-    ? 'Saving...'
-    : editingCustomer
-      ? 'Save Changes'
-      : 'Add Customer'}
-</Button>
+              onPress={() => handleSubmit()}
+              isDisabled={isSaving}
+            >
+              {isSaving
+                ? t('customers.form.saving')
+                : editingCustomer
+                  ? t('customers.form.saveChanges')
+                  : t('customers.addCustomer')}
+            </Button>
           </>
         }
       >
@@ -809,14 +745,14 @@ export default function Customers() {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-foreground">
-              Full Name *
+              {t('customers.form.fullName')}
             </label>
 
             <input
               name="name"
               value={formData.name}
               onChange={handleInputChange}
-              placeholder="Enter customer name"
+              placeholder={t('customers.form.namePlaceholder')}
               className="
                 h-11 w-full rounded-xl border border-border
                 bg-surface px-4 text-sm text-foreground outline-none
@@ -824,13 +760,15 @@ export default function Customers() {
               "
             />
             {fieldErrors.name && (
-              <p className="mt-1 text-xs text-danger">{fieldErrors.name}</p>
+              <p className="mt-1 text-xs text-danger">
+                {fieldErrors.name}
+              </p>
             )}
           </div>
 
           <div>
             <label className="mb-2 block text-sm font-medium text-foreground">
-              Email Address *
+              {t('customers.form.email')}
             </label>
 
             <input
@@ -838,7 +776,7 @@ export default function Customers() {
               type="email"
               value={formData.email}
               onChange={handleInputChange}
-              placeholder="name@example.com"
+              placeholder={t('customers.form.emailPlaceholder')}
               className="
                 h-11 w-full rounded-xl border border-border
                 bg-surface px-4 text-sm text-foreground outline-none
@@ -846,13 +784,15 @@ export default function Customers() {
               "
             />
             {fieldErrors.email && (
-              <p className="mt-1 text-xs text-danger">{fieldErrors.email}</p>
+              <p className="mt-1 text-xs text-danger">
+                {fieldErrors.email}
+              </p>
             )}
           </div>
 
           <div>
             <label className="mb-2 block text-sm font-medium text-foreground">
-              Phone Number *
+              {t('customers.form.phone')}
             </label>
 
             <input
@@ -860,7 +800,7 @@ export default function Customers() {
               type="tel"
               value={formData.phone}
               onChange={handleInputChange}
-              placeholder="01xxxxxxxxx"
+              placeholder={t('customers.form.phonePlaceholder')}
               className="
                 h-11 w-full rounded-xl border border-border
                 bg-surface px-4 text-sm text-foreground outline-none
@@ -868,7 +808,9 @@ export default function Customers() {
               "
             />
             {fieldErrors.phone && (
-              <p className="mt-1 text-xs text-danger">{fieldErrors.phone}</p>
+              <p className="mt-1 text-xs text-danger">
+                {fieldErrors.phone}
+              </p>
             )}
           </div>
 
@@ -876,7 +818,7 @@ export default function Customers() {
             <>
               <div>
                 <label className="mb-2 block text-sm font-medium text-foreground">
-                  Password *
+                  {t('customers.form.password')}
                 </label>
 
                 <input
@@ -884,7 +826,7 @@ export default function Customers() {
                   type="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  placeholder="At least 8 characters"
+                  placeholder={t('customers.form.passwordPlaceholder')}
                   className="
                     h-11 w-full rounded-xl border border-border
                     bg-surface px-4 text-sm text-foreground outline-none
@@ -900,7 +842,7 @@ export default function Customers() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-foreground">
-                  Confirm Password *
+                  {t('customers.form.confirmPassword')}
                 </label>
 
                 <input
@@ -908,7 +850,7 @@ export default function Customers() {
                   type="password"
                   value={formData.password_confirmation}
                   onChange={handleInputChange}
-                  placeholder="Confirm password"
+                  placeholder={t('customers.form.confirmPasswordPlaceholder')}
                   className="
                     h-11 w-full rounded-xl border border-border
                     bg-surface px-4 text-sm text-foreground outline-none
@@ -926,19 +868,19 @@ export default function Customers() {
       <Modal
         isOpen={isDetailsOpen}
         onOpenChange={setIsDetailsOpen}
-        title="Customer Details"
+        title={t('customers.details.title')}
         footer={
           <Button
             variant="tertiary"
             onPress={() => setIsDetailsOpen(false)}
           >
-            Close
+            {t('actions.close')}
           </Button>
         }
       >
         {isDetailsLoading ? (
           <div className="py-8 text-center text-sm text-muted">
-            Loading customer details...
+            {t('customers.details.loading')}
           </div>
         ) : selectedCustomer ? (
           <div className="space-y-5">
@@ -963,39 +905,51 @@ export default function Customers() {
 
             <div className="space-y-3 rounded-xl bg-surface p-4">
               <div className="flex justify-between gap-3">
-                <span className="text-sm text-muted">Customer ID</span>
+                <span className="text-sm text-muted">
+                  {t('customers.details.customerId')}
+                </span>
                 <span className="text-sm font-medium text-foreground">
                   #{selectedCustomer.id}
                 </span>
               </div>
 
               <div className="flex justify-between gap-3">
-                <span className="text-sm text-muted">Phone</span>
+                <span className="text-sm text-muted">
+                  {t('customers.table.phone')}
+                </span>
                 <span className="text-sm font-medium text-foreground">
                   {selectedCustomer.phone || '—'}
                 </span>
               </div>
 
               <div className="flex justify-between gap-3">
-                <span className="text-sm text-muted">Role</span>
+                <span className="text-sm text-muted">
+                  {t('customers.table.role')}
+                </span>
                 <span className="text-sm font-medium text-foreground">
                   {Array.isArray(selectedCustomer.role)
                     ? selectedCustomer.role.join(', ')
-                    : selectedCustomer.role || 'Customer'}
+                    : selectedCustomer.role || t('customers.table.customerRole')}
                 </span>
               </div>
 
               <div className="flex justify-between gap-3">
-                <span className="text-sm text-muted">Joined Date</span>
+                <span className="text-sm text-muted">
+                  {t('customers.table.joinedDate')}
+                </span>
                 <span className="text-sm font-medium text-foreground">
-                  {formatDate(selectedCustomer.created_at)}
+                  {formatDate(selectedCustomer.created_at, i18n.language)}
                 </span>
               </div>
 
               <div className="flex justify-between gap-3">
-                <span className="text-sm text-muted">Email Verified</span>
+                <span className="text-sm text-muted">
+                  {t('customers.details.emailVerified')}
+                </span>
                 <span className="text-sm font-medium text-foreground">
-                  {selectedCustomer.email_verified_at ? 'Yes' : 'No'}
+                  {selectedCustomer.email_verified_at
+                    ? t('customers.details.yes')
+                    : t('customers.details.no')}
                 </span>
               </div>
             </div>
@@ -1008,14 +962,14 @@ export default function Customers() {
       <Modal
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        title="Delete Customer"
+        title={t('customers.delete.title')}
         footer={
           <>
             <Button
               variant="tertiary"
               onPress={() => setIsDeleteOpen(false)}
             >
-              Cancel
+              {t('actions.cancel')}
             </Button>
 
             <Button
@@ -1023,21 +977,23 @@ export default function Customers() {
               onPress={handleDelete}
               isDisabled={isDeleting}
             >
-              {isDeleting ? 'Deleting...' : 'Delete Customer'}
+              {isDeleting
+                ? t('customers.delete.deleting')
+                : t('customers.delete.confirm')}
             </Button>
           </>
         }
       >
         <p className="text-sm leading-6 text-muted">
-          Are you sure you want to delete{' '}
+          {t('customers.delete.message')}{' '}
           <span className="font-semibold text-foreground">
             {customerToDelete?.name}
           </span>
-          ? This action cannot be undone from this page.
+          {' '}
+          {t('customers.delete.warning')}
         </p>
       </Modal>
 
     </div>
   )
 }
-

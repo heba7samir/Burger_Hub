@@ -14,7 +14,8 @@
     "settings": "Settings",
     "menu": "Menu",
     "team": "Team",
-    "admin": "Admin"
+    "admin": "Admin",
+    "roles": "Roles & Permissions"
   },
   "actions": {
     "add": "Add",
@@ -127,8 +128,271 @@
     "required": "This field is required",
     "invalidEmail": "Enter a valid email address"
   },
-"admin": "Admins",
-"admins": {
-  "description": "Manage administrator accounts and permissions."
+  "customers": {
+    "title": "Customers",
+    "description": "View and manage your customers.",
+    "total": "Total Customers",
+    "totalCustomers": "Total Customers",
+    "totalCustomersHint": "All registered customers",
+    "recent": "New Customers",
+    "newCustomers": "New Customers",
+    "newCustomersHint": "Customers in the last 30 days",
+    "searchPlaceholder": "Search by name, email or phone...",
+    "allCustomers": "All Customers",
+    "recentCustomers": "Recent Customers",
+    "customer": "Customer",
+    "phone": "Phone",
+    "role": "Role",
+    "joinedDate": "Joined Date",
+    "actions": "Actions",
+    "customerRole": "Customer",
+    "addCustomer": "Add Customer",
+    "editCustomer": "Edit Customer",
+    "viewCustomer": "View Customer Details",
+    "deleteCustomer": "Delete Customer",
+    "fullName": "Full Name",
+    "email": "Email Address",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "passwordHint": "At least 8 characters",
+    "noCustomers": "No Customers",
+    "noCustomersHint": "No customers matching your search were found.",
+    "requiredFields": "Please fill in all required fields.",
+    "passwordRequired": "Password is required.",
+    "passwordMinLength": "Password must be at least 8 characters.",
+    "passwordMismatch": "Passwords do not match.",
+    "createdSuccess": "Customer created successfully.",
+    "updatedSuccess": "Customer updated successfully.",
+    "deletedSuccess": "Customer deleted successfully.",
+    "deleteTitle": "Delete Customer",
+    "deleteConfirmation": "Are you sure you want to delete this customer? This action cannot be undone.",
+    "saveChanges": "Save Changes",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
+    "loadingDetails": "Loading customer details...",
+    "notAvailable": "Not available",
+    "table": {
+      "customer": "Customer",
+      "phone": "Phone",
+      "role": "Role",
+      "joinedDate": "Joined Date",
+      "actions": "Actions",
+      "customerRole": "Customer",
+      "selectAll": "Select all customers",
+      "selectRow": "Select {{name}}"
+    },
+    "actions": {
+      "add": "Add Customer",
+      "edit": "Edit Customer",
+      "view": "View Details",
+      "delete": "Delete Customer"
+    },
+    "form": {
+      "titleAdd": "Add Customer",
+      "titleEdit": "Edit Customer",
+      "fullName": "Full Name",
+      "email": "Email Address",
+      "phone": "Phone Number",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "passwordHint": "At least 8 characters",
+      "save": "Save Changes",
+      "cancel": "Cancel"
+    },
+    "details": {
+      "title": "Customer Details",
+      "name": "Full Name",
+      "email": "Email Address",
+      "phone": "Phone Number",
+      "role": "Role",
+      "joinedDate": "Joined Date",
+      "notAvailable": "Not available"
+    },
+    "delete": {
+      "title": "Delete Customer",
+      "message": "Are you sure you want to delete this customer? This action cannot be undone.",
+      "confirm": "Delete Customer",
+      "cancel": "Cancel"
+    },
+    "messages": {
+      "created": "Customer created successfully.",
+      "updated": "Customer updated successfully.",
+      "deleted": "Customer deleted successfully.",
+      "loadError": "Unable to load customers. Please try again.",
+      "saveError": "Unable to save customer. Please try again.",
+      "deleteError": "Unable to delete customer. Please try again."
+    },
+    "validation": {
+      "required": "This field is required.",
+      "requiredFields": "Please fill in all required fields.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "passwordMinLength": "Password must be at least 8 characters.",
+      "passwordMismatch": "Passwords do not match."
+    },
+    "filters": {
+      "all": "All Customers",
+      "recent": "Recent Customers"
+    }
+  },
+  "admins": {
+    "title": "Admins",
+    "description": "Manage administrator accounts and permissions.",
+    "addAdmin": "Add Admin",
+    "total": "Total",
+    "totalAdmins": "Total Admins",
+    "active": "Active",
+    "activeAdmins": "Active Admins",
+    "allAdministrators": "All Administrators",
+    "tableDescription": "View and manage your administrator accounts",
+    "searchPlaceholder": "Search admins...",
+    "filterTitle": "Filter administrators",
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive",
+      "recent": "Recent"
+    },
+    "loading": "Loading administrators...",
+    "loadError": "Unable to load administrators",
+    "retrying": "Retrying...",
+    "found": "admins found",
+    "selected": "selected"
+  },
+
+"roles": {
+  "title": "Roles & Permissions",
+  "subtitle": "Manage roles and control what each role can access.",
+  "addRole": "Add Role",
+  "editRole": "Edit Role",
+  "createRole": "Create Role",
+  "editPermission": "Edit Permission",
+  "createPermission": "Create Permission",
+  "addPermission": "Add Permission",
+
+  "roleNames": {
+    "customer": "Customer",
+    "admin": "Admin",
+    "super_admin": "Super Admin",
+    "manager": "Manager",
+    "supervisor": "Supervisor",
+    "accountant": "Accountant"
+  },
+
+  "permissionGroups": {
+    "customers": "Customers",
+    "products": "Products",
+    "roles": "Roles"
+  },
+
+  "permissionActions": {
+    "view": "View",
+    "create": "Create",
+    "update": "Update",
+    "delete": "Delete",
+    "manage": "Manage"
+  },
+
+  "stats": {
+    "total": "Total",
+    "roles": "Total roles",
+    "available": "Available",
+    "permissions": "Total permissions",
+    "assigned": "Assigned",
+    "activeRoles": "Roles with permissions",
+    "totalAssignments": "Total",
+    "assignments": "Permission assignments"
+  },
+
+  "sections": {
+    "roles": "Roles",
+    "rolesHint": "Create and manage access roles.",
+    "permissions": "Permissions",
+    "permissionsHint": "Manage the available permissions in your system."
+  },
+
+  "fields": {
+    "roleName": "Role name",
+    "roleNamePlaceholder": "e.g. manager",
+    "permissions": "Permissions",
+    "permissionsHint": "Select the permissions assigned to this role.",
+    "permissionName": "Permission name",
+    "permissionHint": "Use the group.action format, for example products.view."
+  },
+
+  "searchRoles": "Search roles...",
+  "searchPermissions": "Search permissions...",
+  "noRoles": "No roles found",
+  "noRolesHint": "Try another search or create a new role.",
+  "noPermissions": "No permissions found",
+  "noPermissionsHint": "Try another search or add a new permission.",
+  "permissionCount": "permissions",
+  "assignedPermissions": "Assigned permissions",
+  "noAssignedPermissions": "No permissions assigned yet.",
+  "roleId": "Role ID",
+  "managePermissions": "Manage permissions",
+  "selectAll": "Select all",
+  "deselectAll": "Deselect all",
+
+  "validation": {
+    "roleName": "Role name is required.",
+    "permissionName": "Enter a permission name in group.action format."
+  },
+
+  "messages": {
+    "roleCreated": "Role created successfully.",
+    "roleUpdated": "Role updated successfully.",
+    "roleDeleted": "Role deleted successfully.",
+    "permissionCreated": "Permission created successfully.",
+    "permissionUpdated": "Permission updated successfully.",
+    "permissionDeleted": "Permission deleted successfully.",
+    "loadError": "Unable to load data",
+    "loadErrorHint": "Something went wrong while loading roles and permissions."
+  },
+
+  "deleteRoleHint": "Are you sure you want to delete this role? This action cannot be undone.",
+  "deletePermissionHint": "Are you sure you want to delete this permission? This action cannot be undone."
 }
+,
+  "table": {
+    "selectAll": "Select all admins",
+    "selectRow": "Select {{name}}",
+    "admin": "Admin",
+    "role": "Role",
+    "status": "Status",
+    "action": "Action",
+    "actions": "Actions",
+    "actionsFor": "Actions for {{name}}",
+    "copyEmail": "Copy email",
+    "editAdmin": "Edit admin",
+    "emptyTitle": "No admins found",
+    "emptyDescription": "Try changing your search or filters."
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "unknown": "Unknown"
+  },
+  "empty": "No customers found",
+  
+  "roleNames": {
+    "customer": "Customer",
+    "admin": "Admin",
+    "super_admin": "Super Admin",
+    "manager": "Manager",
+    "supervisor": "Supervisor",
+    "accountant": "Accountant"
+  },
+  "permissionGroups": {
+    "customers": "Customers",
+    "products": "Products",
+    "roles": "Roles"
+  },
+  "permissionActions": {
+    "view": "View",
+    "create": "Create",
+    "update": "Update",
+    "delete": "Delete",
+    "manage": "Manage"
+  }
 }

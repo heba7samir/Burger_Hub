@@ -10,6 +10,7 @@ import {
   TbUserShield,
   TbUsers,
   TbUsersGroup,
+    TbKey,
 } from 'react-icons/tb'
 import { PATHS } from '@/routes/paths'
 
@@ -30,6 +31,7 @@ export const navItems = [
   { key: 'analytics', section: 'management', path: PATHS.analytics, icon: TbChartBar },
   { key: 'marketing', section: 'management', path: PATHS.marketing, icon: TbSpeakerphone },
  { key: 'admin', section: 'management', group: 'team', path: PATHS.admins, icon: TbUserShield },
+ { key: 'roles', section: 'management', group: 'team', path: PATHS.roles, icon: TbKey },
   { key: 'settings', section: 'management', path: PATHS.settings, icon: TbSettings },
 ]
 

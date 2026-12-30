@@ -1,3 +1,4 @@
+
 {
   "app": {
     "name": "BurgerHub",
@@ -14,7 +15,8 @@
     "settings": "الإعدادات",
     "menu": "قائمة الطعام",
     "team": "الفريق",
-    "admin": "المسؤول"
+    "admin": "المسؤول",
+    "roles": "الأدوار والصلاحيات"
   },
   "actions": {
     "add": "إضافة",
@@ -57,7 +59,7 @@
     "summary": "عرض {{from}}–{{to}} من {{total}}",
     "previous": "السابق",
     "next": "التالي",
-    "page": "الصفحة {{page}}"
+    "page": "الصفحة {{current}} من {{total}}"
   },
   "notifications": {
     "label": "الإشعارات"
@@ -127,8 +129,271 @@
     "required": "هذا الحقل مطلوب",
     "invalidEmail": "أدخل بريدًا إلكترونيًا صحيحًا"
   },
-"admin": "الأدمنز",
-"admins": {
-  "description": "إدارة حسابات المسؤولين وصلاحياتهم."
+  "customers": {
+    "title": "العملاء",
+    "description": "عرض العملاء وإدارتهم.",
+    "total": "الإجمالي",
+    "totalCustomers": "إجمالي العملاء",
+    "totalCustomersHint": "جميع العملاء المسجلين",
+    "recent": "حديثًا",
+    "newCustomers": "العملاء الجدد",
+    "newCustomersHint": "العملاء خلال آخر 30 يومًا",
+    "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو الهاتف...",
+    "allCustomers": "كل العملاء",
+    "recentCustomers": "العملاء الجدد",
+    "addCustomer": "إضافة عميل",
+    "editCustomer": "تعديل العميل",
+    "viewCustomer": "عرض تفاصيل العميل",
+    "deleteCustomer": "حذف العميل",
+    "fullName": "الاسم بالكامل",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "passwordHint": "8 أحرف على الأقل",
+    "noCustomers": "لا يوجد عملاء",
+    "noCustomersHint": "لم يتم العثور على عملاء مطابقين للبحث.",
+    "requiredFields": "يرجى ملء جميع الحقول المطلوبة.",
+    "passwordRequired": "كلمة المرور مطلوبة.",
+    "passwordMinLength": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+    "createdSuccess": "تمت إضافة العميل بنجاح.",
+    "updatedSuccess": "تم تحديث بيانات العميل بنجاح.",
+    "deletedSuccess": "تم حذف العميل بنجاح.",
+    "deleteTitle": "حذف العميل",
+    "deleteConfirmation": "هل أنت متأكد من حذف هذا العميل؟ لا يمكن التراجع عن هذا الإجراء.",
+    "saveChanges": "حفظ التغييرات",
+    "saving": "جارٍ الحفظ...",
+    "deleting": "جارٍ الحذف...",
+    "loadingDetails": "جارٍ تحميل بيانات العميل...",
+    "notAvailable": "غير متاح",
+    "customerRole": "عميل",
+    "total": "الإجمالي",
+    "recent": "حديثًا",
+    "filterTitle": "تصفية العملاء",
+    "filters": {
+      "all": "الكل",
+      "recent": "الأحدث"
+    },
+    "found": "تم العثور على {{count}} عميل",
+    "selected": "تم تحديد {{count}} عميل",
+    "loading": "جارٍ تحميل العملاء...",
+    "empty": "لا يوجد عملاء",
+    "messages": {
+      "loadError": "تعذّر تحميل العملاء",
+      "created": "تمت إضافة العميل بنجاح.",
+      "updated": "تم تحديث بيانات العميل بنجاح.",
+      "deleted": "تم حذف العميل بنجاح."
+    },
+    "validation": {
+      "required": "يرجى ملء جميع الحقول المطلوبة.",
+      "passwordRequired": "كلمة المرور مطلوبة.",
+      "passwordMin": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين."
+    },
+    "table": {
+      "customer": "العميل",
+      "phone": "رقم الهاتف",
+      "role": "الدور",
+      "joinedDate": "تاريخ الانضمام",
+      "actions": "الإجراءات",
+      "customerRole": "عميل",
+      "selectAll": "تحديد جميع العملاء",
+      "selectRow": "تحديد {{name}}"
+    },
+    "actions": {
+      "clearSearch": "مسح البحث",
+      "viewDetails": "عرض التفاصيل",
+      "edit": "تعديل العميل",
+      "delete": "حذف العميل"
+    },
+    "form": {
+      "addTitle": "إضافة عميل جديد",
+      "editTitle": "تعديل بيانات العميل",
+      "fullName": "الاسم بالكامل",
+      "namePlaceholder": "أدخل اسم العميل",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "أدخل البريد الإلكتروني",
+      "phone": "رقم الهاتف",
+      "phonePlaceholder": "أدخل رقم الهاتف",
+      "password": "كلمة المرور",
+      "passwordPlaceholder": "أدخل كلمة المرور",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "confirmPasswordPlaceholder": "أعد إدخال كلمة المرور",
+      "saving": "جارٍ الحفظ...",
+      "saveChanges": "حفظ التغييرات"
+    },
+    "details": {
+      "title": "تفاصيل العميل",
+      "loading": "جارٍ تحميل بيانات العميل...",
+      "customerId": "رقم العميل",
+      "emailVerified": "تم التحقق من البريد",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "delete": {
+      "title": "حذف العميل",
+      "message": "هل أنت متأكد من حذف العميل",
+      "warning": "؟ لا يمكن التراجع عن هذا الإجراء.",
+      "deleting": "جارٍ الحذف...",
+      "confirm": "تأكيد الحذف"
+    }
+  },
+  "admins": {
+    "title": "الأدمنز",
+    "description": "إدارة حسابات المسؤولين وصلاحياتهم.",
+    "addAdmin": "إضافة مسؤول",
+    "total": "الإجمالي",
+    "totalAdmins": "إجمالي المسؤولين",
+    "active": "نشط",
+    "activeAdmins": "المسؤولون النشطون",
+    "allAdministrators": "جميع المسؤولين",
+    "tableDescription": "عرض وإدارة حسابات المسؤولين",
+    "searchPlaceholder": "ابحث عن مسؤول...",
+    "filterTitle": "تصفية المسؤولين",
+    "filters": {
+      "all": "الكل",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "recent": "الأحدث"
+    },
+    "loading": "جارٍ تحميل المسؤولين...",
+    "loadError": "تعذّر تحميل المسؤولين",
+    "retrying": "جارٍ إعادة المحاولة...",
+    "found": "مسؤول تم العثور عليه",
+    "selected": "تم تحديدهم"
+  },
+
+"roles": {
+  "title": "الأدوار والصلاحيات",
+  "subtitle": "إدارة الأدوار والتحكم في صلاحيات الوصول لكل دور.",
+  "addRole": "إضافة دور",
+  "editRole": "تعديل الدور",
+  "createRole": "إنشاء دور",
+  "editPermission": "تعديل الصلاحية",
+  "createPermission": "إنشاء صلاحية",
+  "addPermission": "إضافة صلاحية",
+
+  "roleNames": {
+    "customer": "عميل",
+    "admin": "مسؤول",
+    "super_admin": "المسؤول الأعلى",
+    "manager": "مدير",
+    "supervisor": "مشرف",
+    "accountant": "محاسب"
+  },
+
+  "permissionGroups": {
+    "customers": "العملاء",
+    "products": "المنتجات",
+    "roles": "الأدوار"
+  },
+
+  "permissionActions": {
+    "view": "عرض",
+    "create": "إضافة",
+    "update": "تعديل",
+    "delete": "حذف",
+    "manage": "إدارة"
+  },
+
+  "stats": {
+    "total": "الإجمالي",
+    "roles": "إجمالي الأدوار",
+    "available": "متاح",
+    "permissions": "إجمالي الصلاحيات",
+    "assigned": "مُعيّن",
+    "activeRoles": "أدوار لديها صلاحيات",
+    "totalAssignments": "الإجمالي",
+    "assignments": "تعيينات الصلاحيات"
+  },
+
+  "sections": {
+    "roles": "الأدوار",
+    "rolesHint": "إنشاء وإدارة أدوار الوصول.",
+    "permissions": "الصلاحيات",
+    "permissionsHint": "إدارة الصلاحيات المتاحة في النظام."
+  },
+
+  "fields": {
+    "roleName": "اسم الدور",
+    "roleNamePlaceholder": "مثال: manager",
+    "permissions": "الصلاحيات",
+    "permissionsHint": "حدد الصلاحيات المخصصة لهذا الدور.",
+    "permissionName": "اسم الصلاحية",
+    "permissionHint": "استخدم تنسيق المجموعة.الإجراء، مثال products.view."
+  },
+
+  "searchRoles": "ابحث عن الأدوار...",
+  "searchPermissions": "ابحث عن الصلاحيات...",
+  "noRoles": "لا توجد أدوار",
+  "noRolesHint": "جرّب تغيير البحث أو إنشاء دور جديد.",
+  "noPermissions": "لا توجد صلاحيات",
+  "noPermissionsHint": "جرّب تغيير البحث أو إضافة صلاحية جديدة.",
+  "permissionCount": "صلاحيات",
+  "assignedPermissions": "الصلاحيات المخصصة",
+  "noAssignedPermissions": "لا توجد صلاحيات مخصصة حتى الآن.",
+  "roleId": "رقم الدور",
+  "managePermissions": "إدارة الصلاحيات",
+  "selectAll": "تحديد الكل",
+  "deselectAll": "إلغاء تحديد الكل",
+
+  "validation": {
+    "roleName": "اسم الدور مطلوب.",
+    "permissionName": "أدخل اسم الصلاحية بتنسيق المجموعة.الإجراء."
+  },
+
+  "messages": {
+    "roleCreated": "تم إنشاء الدور بنجاح.",
+    "roleUpdated": "تم تحديث الدور بنجاح.",
+    "roleDeleted": "تم حذف الدور بنجاح.",
+    "permissionCreated": "تم إنشاء الصلاحية بنجاح.",
+    "permissionUpdated": "تم تحديث الصلاحية بنجاح.",
+    "permissionDeleted": "تم حذف الصلاحية بنجاح.",
+    "loadError": "تعذّر تحميل البيانات",
+    "loadErrorHint": "حدث خطأ أثناء تحميل الأدوار والصلاحيات."
+  },
+
+  "deleteRoleHint": "هل أنت متأكد من حذف هذا الدور؟ لا يمكن التراجع عن هذا الإجراء.",
+  "deletePermissionHint": "هل أنت متأكد من حذف هذه الصلاحية؟ لا يمكن التراجع عن هذا الإجراء."
+},
+
+  "table": {
+    "selectAll": "تحديد جميع المسؤولين",
+    "selectRow": "تحديد {{name}}",
+    "admin": "المسؤول",
+    "role": "الدور",
+    "status": "الحالة",
+    "action": "الإجراءات",
+    "actionsFor": "إجراءات {{name}}",
+    "copyEmail": "نسخ البريد الإلكتروني",
+    "editAdmin": "تعديل المسؤول",
+    "emptyTitle": "لا يوجد مسؤولون",
+    "emptyDescription": "جرّبي تغيير البحث أو عوامل التصفية."
+  },
+  "status": {
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "unknown": "غير معروف"
+  },
+  "roleNames": {
+    "customer": "عميل",
+    "admin": "مسؤول",
+    "super_admin": "المسؤول الأعلى",
+    "manager": "مدير",
+    "supervisor": "مشرف",
+    "accountant": "محاسب"
+  },
+  "permissionGroups": {
+    "customers": "العملاء",
+    "products": "المنتجات",
+    "roles": "الأدوار"
+  },
+  "permissionActions": {
+    "view": "عرض",
+    "create": "إضافة",
+    "update": "تعديل",
+    "delete": "حذف",
+    "manage": "إدارة"
+  }
 }
-}
+

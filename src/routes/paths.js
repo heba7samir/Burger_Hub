@@ -10,4 +10,5 @@ export const PATHS = {
   marketing: '/marketing',
   settings: '/settings',
    admins: '/admins',
+     roles: '/roles',
 }
