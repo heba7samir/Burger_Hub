@@ -1,150 +1,77 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
-
-import {
-  FiPlus,
-  FiUsers,
-  FiUserCheck,
-  FiChevronLeft,
-  FiChevronRight,
-  FiSearch,
-  FiSliders,
-  FiChevronDown,
-  FiCheck,
-  FiRefreshCw,
-  FiX,
-  FiShield,
-  FiLock,
+  FiPlus, FiUsers, FiChevronLeft, FiChevronRight, FiSearch,
+  FiCheck, FiRefreshCw, FiX, FiShield, FiLock, FiMail, FiPhone, FiEdit2,
 } from 'react-icons/fi'
 
 import { Button, Card } from '@/components/common'
-import AdminModernTable from '@/components/common/ModernDataTable'
-
 import {
-  getAdmins,
-  getAdminFormOptions,
-  getAdminById,
-  createAdmin,
-  updateAdmin,
+  getAdmins, getAdminFormOptions, getAdminById, createAdmin, updateAdmin,
 } from '@/services/admins'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 6
 
-const FILTERS = ['All', 'Active', 'Inactive', 'Recent']
+const roleLabel = (name = '') => name.replace(/_/g, ' ')
+
+const inputClass = 'h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/10'
+const spinnerClass = 'size-8 animate-spin rounded-full border-2 border-brand/20 border-t-brand'
+const pageButtonClass = 'flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40'
+
+// The API wraps everything in { data }. Works whether the service
+// returns the axios response, the body, or the payload itself.
+const unwrap = (res) => res?.data?.data ?? res?.data ?? res
 
 function getAdminRole(admin) {
-  if (typeof admin.role === 'string') return admin.role
-  if (admin.role?.name) return admin.role.name
+  if (admin.business_role) return admin.business_role
 
-  if (Array.isArray(admin.roles)) {
-    return admin.roles
-      .map((role) => typeof role === 'string' ? role : role?.name)
-      .filter(Boolean)
-      .join(', ')
-  }
-
-  return admin.business_role || ''
+  return (admin.roles || [])
+    .map((role) => (typeof role === 'string' ? role : role?.name))
+    .filter(Boolean)
+    .join(', ')
 }
 
-function getAdminStatus(admin) {
-  const status = admin.status ?? admin.is_active ?? admin.active
-
-  if (
-    status === true ||
-    status === 1 ||
-    status === '1' ||
-    String(status).toLowerCase() === 'active'
-  ) {
-    return 'Active'
-  }
-
-  if (
-    status === false ||
-    status === 0 ||
-    status === '0' ||
-    String(status).toLowerCase() === 'inactive'
-  ) {
-    return 'Inactive'
-  }
-
-  return 'Unknown'
-}
-
-function getAdminDate(admin) {
-  return admin.created_at ?? admin.joinedAt ?? admin.createdAt ?? null
-}
-
-function isRecentAdmin(admin) {
-  const date = getAdminDate(admin)
-
-  if (!date) return false
-
-  const timestamp = new Date(date).getTime()
-
-  if (Number.isNaN(timestamp)) return false
-
-  return timestamp >= Date.now() - 7 * 24 * 60 * 60 * 1000
+function getAdminTime(admin) {
+  const time = new Date(admin.created_at || 0).getTime()
+  return Number.isNaN(time) ? 0 : time
 }
 
 function matchesSearch(admin, search) {
-  const normalizedSearch = search.trim().toLowerCase()
+  const term = search.trim().toLowerCase()
+  if (!term) return true
 
-  if (!normalizedSearch) return true
-
-  return [
-    admin.name,
-    admin.email,
-    admin.phone,
-    getAdminRole(admin),
-  ].some((value) =>
-    String(value ?? '').toLowerCase().includes(normalizedSearch),
+  return [admin.name, admin.email, admin.phone, getAdminRole(admin)].some(
+    (value) => String(value ?? '').toLowerCase().includes(term),
   )
 }
 
 function getErrorMessage(error, t) {
-  if (error?.response?.status === 403) {
-    return t('errors.forbidden')
+  const status = error?.response?.status
+  const data = error?.response?.data
+
+  if (status === 401) {
+    return t('errors.unauthorized', { defaultValue: t('errors.generic') })
   }
 
-  if (error?.response?.status === 401) {
-    return t('errors.unauthorized', {
-      defaultValue: t('errors.generic'),
-    })
+  // Laravel validation errors
+  if (status === 422 && data?.errors) {
+    return Object.values(data.errors).flat().join(' ')
   }
 
-  return (
-    error?.response?.data?.message ||
-    error?.message ||
-    t('errors.generic')
-  )
+  if (status === 403) return data?.message || t('errors.forbidden')
+
+  return data?.message || error?.message || t('errors.generic')
 }
 
-function Pagination({
-  currentPage,
-  totalPages,
-  totalItems,
-  pageSize,
-  onPageChange,
-  t,
-  isRTL,
-}) {
-  const start = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1
-  const end = Math.min(currentPage * pageSize, totalItems)
+function Pagination({ currentPage, totalPages, totalItems, onPageChange, t, isRTL }) {
+  const from = totalItems === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
+  const to = Math.min(currentPage * PAGE_SIZE, totalItems)
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs text-muted">
-        {t('pagination.summary', {
-          from: start,
-          to: end,
-          total: totalItems,
-        })}
+        {t('pagination.summary', { from, to, total: totalItems })}
       </p>
 
       <div className="flex items-center justify-between gap-3 sm:justify-end">
@@ -152,36 +79,21 @@ function Pagination({
           type="button"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="
-            flex size-9 items-center justify-center
-            rounded-full border border-border
-            text-foreground transition-colors
-            hover:border-brand hover:text-brand
-            disabled:cursor-not-allowed disabled:opacity-40
-          "
+          className={pageButtonClass}
           aria-label={t('pagination.previous')}
         >
           {isRTL ? <FiChevronRight /> : <FiChevronLeft />}
         </button>
 
         <span className="min-w-12 text-center text-sm text-foreground">
-          {t('pagination.page', {
-            current: currentPage,
-            total: totalPages,
-          })}
+          {t('pagination.page', { current: currentPage, total: totalPages })}
         </span>
 
         <button
           type="button"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className="
-            flex size-9 items-center justify-center
-            rounded-full border border-border
-            text-foreground transition-colors
-            hover:border-brand hover:text-brand
-            disabled:cursor-not-allowed disabled:opacity-40
-          "
+          className={pageButtonClass}
           aria-label={t('pagination.next')}
         >
           {isRTL ? <FiChevronLeft /> : <FiChevronRight />}
@@ -191,7 +103,6 @@ function Pagination({
   )
 }
 
-// Reusable form field.
 function FormField({ label, required, children }) {
   return (
     <label className="block space-y-2">
@@ -199,136 +110,83 @@ function FormField({ label, required, children }) {
         {label}
         {required && <span className="ms-1 text-danger">*</span>}
       </span>
-
       {children}
     </label>
   )
 }
 
-const inputClass = `
-  h-11 w-full rounded-xl border border-border
-  bg-surface px-3 text-sm text-foreground
-  outline-none transition-colors
-  placeholder:text-muted
-  focus:border-brand focus:ring-2 focus:ring-brand/10
-`
+function SectionTitle({ icon: Icon, children }) {
+  return (
+    <div className="flex items-center gap-2">
+      <Icon className="size-4 text-brand" />
+      <h3 className="text-sm font-semibold text-foreground">{children}</h3>
+    </div>
+  )
+}
 
-function AdminFormModal({
-  admin,
-  onClose,
-  onSubmit,
-  isSaving,
-  saveError,
-}) {
-  const { t } = useTranslation()
-
-  const isEditing = Boolean(admin?.id)
-
-  const [form, setForm] = useState({
+function toForm(admin) {
+  return {
     name: admin?.name || '',
     phone: admin?.phone || '',
     email: admin?.email || '',
     role: admin?.business_role || '',
     password: '',
     password_confirmation: '',
-    permissions: admin?.permissions || [],
-  })
+    permissions: Array.isArray(admin?.permissions) ? admin.permissions : [],
+  }
+}
 
-  const {
-    data: options,
-    isLoading: optionsLoading,
-    isError: optionsError,
-    error: optionsErrorDetails,
-    refetch: refetchOptions,
-  } = useQuery({
+function AdminFormModal({ admin, onClose, onSubmit, isSaving, saveError }) {
+  const { t } = useTranslation()
+  const isEditing = Boolean(admin?.id)
+  const [form, setForm] = useState(() => toForm(admin))
+
+  const optionsQuery = useQuery({
     queryKey: ['admin-form-options'],
-    queryFn: getAdminFormOptions,
+    queryFn: async () => unwrap(await getAdminFormOptions()),
     retry: false,
   })
 
-  const {
-    data: adminDetails,
-    isLoading: adminLoading,
-    isError: adminDetailsError,
-    error: adminDetailsErrorDetails,
-    refetch: refetchAdmin,
-  } = useQuery({
+  const detailsQuery = useQuery({
     queryKey: ['admin-details', admin?.id],
-    queryFn: () => getAdminById(admin.id),
+    queryFn: async () => unwrap(await getAdminById(admin.id)),
     enabled: isEditing,
     retry: false,
   })
 
-  // Populate the form with the latest admin data.
-  useEffect(() => {
-    if (!adminDetails || !isEditing) return
+  const adminDetails = detailsQuery.data
 
-    setForm({
-      name: adminDetails.name || '',
-      phone: adminDetails.phone || '',
-      email: adminDetails.email || '',
-      role: adminDetails.business_role || '',
-      password: '',
-      password_confirmation: '',
-      permissions: Array.isArray(adminDetails.permissions)
-        ? adminDetails.permissions
-        : [],
-    })
+  useEffect(() => {
+    if (isEditing && adminDetails) setForm(toForm(adminDetails))
   }, [adminDetails, isEditing])
 
-  const roles = Array.isArray(options?.roles) ? options.roles : []
-  const permissions = Array.isArray(options?.permissions)
-    ? options.permissions
-    : []
+  const roles = optionsQuery.data?.roles || []
+  const permissions = optionsQuery.data?.permissions || []
 
-  const selectedRole = roles.find(
-    (role) => role.name === form.role,
-  )
+  const inherited = roles.find((role) => role.name === form.role)?.permissions || []
+  const inheritedNames = inherited.map((permission) => permission.name)
 
-  const inheritedPermissions = selectedRole?.permissions || []
+  // { products: [...], categories: [...] }
+  const groups = permissions.reduce((result, permission) => {
+    const group = permission.name.split('.')[0]
+    result[group] = [...(result[group] || []), permission]
+    return result
+  }, {})
 
-  const inheritedPermissionNames = inheritedPermissions.map(
-    (permission) => permission.name,
-  )
+  const passwordMismatch =
+    Boolean(form.password) && form.password !== form.password_confirmation
 
-  // Direct permissions that are not already inherited from the role.
-  const directPermissions = permissions.filter(
-    (permission) =>
-      form.permissions.includes(permission.name) &&
-      !inheritedPermissionNames.includes(permission.name),
-  )
-
-  const handleChange = (field, value) => {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }))
+  const setField = (field) => (event) => {
+    const { value } = event.target
+    setForm((current) => ({ ...current, [field]: value }))
   }
 
-  const handleRoleChange = (roleName) => {
-    const nextRole = roles.find((role) => role.name === roleName)
-
-    const nextInherited = (nextRole?.permissions || []).map(
-      (permission) => permission.name,
-    )
-
-    setForm((current) => ({
-      ...current,
-      role: roleName,
-      permissions: current.permissions.filter(
-        (permission) => !nextInherited.includes(permission),
-      ),
-    }))
-  }
-
-  const handlePermissionChange = (permissionName, checked) => {
+  const togglePermission = (name, checked) => {
     setForm((current) => ({
       ...current,
       permissions: checked
-        ? [...new Set([...current.permissions, permissionName])]
-        : current.permissions.filter(
-          (permission) => permission !== permissionName,
-        ),
+        ? [...new Set([...current.permissions, name])]
+        : current.permissions.filter((item) => item !== name),
     }))
   }
 
@@ -340,8 +198,9 @@ function AdminFormModal({
       phone: form.phone.trim(),
       email: form.email.trim(),
       role: form.role,
-      permissions: directPermissions.map(
-        (permission) => permission.name,
+      // Only direct permissions that the role does not already give.
+      permissions: form.permissions.filter(
+        (name) => !inheritedNames.includes(name),
       ),
     }
 
@@ -353,60 +212,35 @@ function AdminFormModal({
     onSubmit(payload)
   }
 
-  const isDataLoading = optionsLoading || (isEditing && adminLoading)
-
-  const hasDataError = optionsError || (isEditing && adminDetailsError)
+  const isDataLoading =
+    optionsQuery.isLoading || (isEditing && detailsQuery.isLoading)
+  const dataError = optionsQuery.error || (isEditing && detailsQuery.error)
 
   const retryData = () => {
-    refetchOptions()
-
-    if (isEditing) {
-      refetchAdmin()
-    }
+    optionsQuery.refetch()
+    if (isEditing) detailsQuery.refetch()
   }
 
   return (
     <div
-      className="
-        fixed inset-0 z-50 flex items-center justify-center
-        overflow-y-auto bg-black/50 p-3 backdrop-blur-sm
-        sm:p-6
-      "
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !isSaving) {
-          onClose()
-        }
+        if (event.target === event.currentTarget && !isSaving) onClose()
       }}
     >
       <div
-        className="
-          my-auto w-full max-w-3xl overflow-hidden
-          rounded-2xl border border-border
-          bg-card shadow-2xl
-        "
+        className="flex h-full w-full max-w-xl flex-col border-s border-border bg-card shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-form-title"
       >
-        {/* Modal Header */}
-        <div className="
-          flex items-center justify-between
-          border-b border-border px-5 py-4 sm:px-6
-        ">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6">
           <div>
-            <h2
-              id="admin-form-title"
-              className="text-lg font-bold text-foreground"
-            >
+            <h2 id="admin-form-title" className="text-lg font-bold text-foreground">
               {isEditing
-                ? t('admins.form.editTitle', {
-                  defaultValue: 'Edit Administrator',
-                })
-                : t('admins.form.createTitle', {
-                  defaultValue: 'Add Administrator',
-                })}
+                ? t('admins.form.editTitle', { defaultValue: 'Edit Administrator' })
+                : t('admins.form.createTitle', { defaultValue: 'Add Administrator' })}
             </h2>
-
             <p className="mt-1 text-xs text-muted">
               {t('admins.form.description', {
                 defaultValue: 'Manage administrator information and access.',
@@ -418,15 +252,8 @@ function AdminFormModal({
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="
-              flex size-9 items-center justify-center
-              rounded-lg text-muted transition-colors
-              hover:bg-surface hover:text-foreground
-              disabled:opacity-50
-            "
-            aria-label={t('actions.close', {
-              defaultValue: 'Close',
-            })}
+            className="flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-foreground disabled:opacity-50"
+            aria-label={t('actions.close', { defaultValue: 'Close' })}
           >
             <FiX className="size-5" />
           </button>
@@ -434,56 +261,29 @@ function AdminFormModal({
 
         {isDataLoading ? (
           <div className="flex min-h-72 flex-col items-center justify-center gap-3">
-            <div className="
-              size-8 animate-spin rounded-full
-              border-2 border-brand/20 border-t-brand
-            " />
-
+            <div className={spinnerClass} />
             <p className="text-sm text-muted">
-              {t('admins.loading', {
-                defaultValue: 'Loading...',
-              })}
+              {t('admins.loading', { defaultValue: 'Loading...' })}
             </p>
           </div>
-        ) : hasDataError ? (
+        ) : dataError ? (
           <div className="flex min-h-72 flex-col items-center justify-center gap-4 p-6 text-center">
-            <p className="text-sm text-danger">
-              {getErrorMessage(
-                optionsErrorDetails || adminDetailsErrorDetails,
-                t,
-              )}
-            </p>
-
-            <Button
-              icon={<FiRefreshCw />}
-              onPress={retryData}
-            >
-              {t('states.retry', {
-                defaultValue: 'Try again',
-              })}
+            <p className="text-sm text-danger">{getErrorMessage(dataError, t)}</p>
+            <Button icon={<FiRefreshCw />} onPress={retryData}>
+              {t('states.retry', { defaultValue: 'Try again' })}
             </Button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit}>
-            <div className="max-h-[65vh] space-y-6 overflow-y-auto p-5 sm:p-6">
-
-              {/* Basic Information */}
+          <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+            <div className="flex-1 space-y-7 overflow-y-auto p-5 sm:p-6">
               <section className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <FiUsers className="size-4 text-brand" />
-
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {t('admins.form.basicInfo', {
-                      defaultValue: 'Basic Information',
-                    })}
-                  </h3>
-                </div>
+                <SectionTitle icon={FiUsers}>
+                  {t('admins.form.basicInfo', { defaultValue: 'Basic Information' })}
+                </SectionTitle>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField
-                    label={t('admins.form.name', {
-                      defaultValue: 'Full Name',
-                    })}
+                    label={t('admins.form.name', { defaultValue: 'Full Name' })}
                     required
                   >
                     <input
@@ -491,37 +291,29 @@ function AdminFormModal({
                       required
                       maxLength={255}
                       value={form.name}
-                      onChange={(event) =>
-                        handleChange('name', event.target.value)
-                      }
+                      onChange={setField('name')}
                       placeholder="John Doe"
                       className={inputClass}
                     />
                   </FormField>
 
                   <FormField
-                    label={t('admins.form.phone', {
-                      defaultValue: 'Phone',
-                    })}
+                    label={t('admins.form.phone', { defaultValue: 'Phone' })}
                     required
                   >
                     <input
                       type="tel"
                       required
-                      maxLength={20}
+                      maxLength={11}
                       value={form.phone}
-                      onChange={(event) =>
-                        handleChange('phone', event.target.value)
-                      }
-                      placeholder="+20..."
+                      onChange={setField('phone')}
+                      placeholder="01xxxxxxxxx"
                       className={inputClass}
                     />
                   </FormField>
 
                   <FormField
-                    label={t('admins.form.email', {
-                      defaultValue: 'Email Address',
-                    })}
+                    label={t('admins.form.email', { defaultValue: 'Email Address' })}
                     required
                   >
                     <input
@@ -529,55 +321,56 @@ function AdminFormModal({
                       required
                       maxLength={255}
                       value={form.email}
-                      onChange={(event) =>
-                        handleChange('email', event.target.value)
-                      }
+                      onChange={setField('email')}
                       placeholder="admin@example.com"
                       className={inputClass}
                     />
                   </FormField>
 
-                  <FormField
-                    label={t('admins.form.role', {
-                      defaultValue: 'Job Role',
-                    })}
-                    required
-                  >
-                    <select
-                      required
-                      value={form.role}
-                      onChange={(event) =>
-                        handleRoleChange(event.target.value)
-                      }
-                      className={inputClass}
-                    >
-                      <option value="">
-                        {t('admins.form.selectRole', {
-                          defaultValue: 'Select a role',
-                        })}
-                      </option>
-
-                      {roles.map((role) => (
-                        <option key={role.id} value={role.name}>
-                          {role.name}
-                        </option>
-                      ))}
-                    </select>
-                  </FormField>
                 </div>
               </section>
 
-              {/* Password */}
-              <section className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <FiLock className="size-4 text-brand" />
+              <section className="space-y-3">
+                <SectionTitle icon={FiShield}>
+                  {t('admins.form.role', { defaultValue: 'Job Role' })}
+                </SectionTitle>
 
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {t('admins.form.passwordSection', {
-                      defaultValue: 'Password',
-                    })}
-                  </h3>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {roles.map((role) => (
+                    <button
+                      key={role.id}
+                      type="button"
+                      aria-pressed={form.role === role.name}
+                      onClick={() => setForm((current) => ({ ...current, role: role.name }))}
+                      className={`rounded-xl border p-3 text-start transition-colors ${form.role === role.name
+                        ? 'border-brand bg-brand/10'
+                        : 'border-border hover:border-brand'
+                        }`}
+                    >
+                      <span className="block text-sm font-semibold capitalize text-foreground">
+                        {roleLabel(role.name)}
+                      </span>
+                      <span className="text-xs text-muted">
+                        {role.permissions?.length || 0}{' '}
+                        {t('admins.form.permissionsCount', { defaultValue: 'permissions' })}
+                      </span>
+                    </button>
+                  ))}
                 </div>
+
+                {roles.length === 0 && (
+                  <p className="text-xs text-danger">
+                    {t('admins.form.noRoles', {
+                      defaultValue: 'No job roles found. Create a role first.',
+                    })}
+                  </p>
+                )}
+              </section>
+
+              <section className="space-y-4">
+                <SectionTitle icon={FiLock}>
+                  {t('admins.form.passwordSection', { defaultValue: 'Password' })}
+                </SectionTitle>
 
                 {isEditing && (
                   <p className="text-xs text-muted">
@@ -589,9 +382,7 @@ function AdminFormModal({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField
-                    label={t('admins.form.password', {
-                      defaultValue: 'Password',
-                    })}
+                    label={t('admins.form.password', { defaultValue: 'Password' })}
                     required={!isEditing}
                   >
                     <input
@@ -600,11 +391,9 @@ function AdminFormModal({
                       minLength={8}
                       autoComplete="new-password"
                       value={form.password}
-                      onChange={(event) =>
-                        handleChange('password', event.target.value)
-                      }
-                      className={inputClass}
+                      onChange={setField('password')}
                       placeholder="••••••••"
+                      className={inputClass}
                     />
                   </FormField>
 
@@ -620,225 +409,90 @@ function AdminFormModal({
                       minLength={8}
                       autoComplete="new-password"
                       value={form.password_confirmation}
-                      onChange={(event) =>
-                        handleChange(
-                          'password_confirmation',
-                          event.target.value,
-                        )
-                      }
-                      className={inputClass}
+                      onChange={setField('password_confirmation')}
                       placeholder="••••••••"
+                      className={inputClass}
                     />
                   </FormField>
                 </div>
 
-                {form.password &&
-                  form.password !== form.password_confirmation && (
-                    <p className="text-xs text-danger">
-                      {t('admins.form.passwordMismatch', {
-                        defaultValue: 'Passwords do not match.',
-                      })}
-                    </p>
-                  )}
-              </section>
-
-              {/* Inherited Permissions */}
-              <section className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <FiShield className="size-4 text-brand" />
-
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {t('admins.form.inheritedPermissions', {
-                      defaultValue: 'Role Permissions',
-                    })}
-                  </h3>
-                </div>
-
-                <p className="text-xs text-muted">
-                  {t('admins.form.inheritedDescription', {
-                    defaultValue: 'These permissions are inherited automatically from the selected role.',
-                  })}
-                </p>
-
-                {inheritedPermissions.length > 0 ? (
-                  <div className="
-                    grid grid-cols-1 gap-2
-                    rounded-xl border border-border bg-surface p-3
-                    sm:grid-cols-2
-                  ">
-                    {inheritedPermissions.map((permission) => (
-                      <div
-                        key={permission.id ?? permission.name}
-                        className="flex items-center gap-2 text-sm text-muted"
-                      >
-                        <FiCheck className="size-4 shrink-0 text-success" />
-
-                        <span>{permission.name}</span>
-
-                        <span className="ms-auto text-[10px]">
-                          {t('admins.form.inherited', {
-                            defaultValue: 'Inherited',
-                          })}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="
-                    rounded-xl border border-dashed border-border
-                    p-4 text-center text-xs text-muted
-                  ">
-                    {t('admins.form.noInheritedPermissions', {
-                      defaultValue: 'Select a role to view its permissions.',
-                    })}
-                  </div>
-                )}
-              </section>
-
-              {/* Direct Permissions */}
-              <section className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <FiCheck className="size-4 text-brand" />
-
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {t('admins.form.extraPermissions', {
-                      defaultValue: 'Additional Permissions',
-                    })}
-                  </h3>
-                </div>
-
-                <p className="text-xs text-muted">
-                  {t('admins.form.extraDescription', {
-                    defaultValue: 'Choose additional permissions for this administrator.',
-                  })}
-                </p>
-
-                {permissions.length > 0 ? (
-                  <div className="
-                    grid grid-cols-1 gap-2
-                    rounded-xl border border-border p-3
-                    sm:grid-cols-2
-                  ">
-                    {permissions
-                      .filter(
-                        (permission) =>
-                          !inheritedPermissionNames.includes(permission.name),
-                      )
-                      .map((permission) => {
-                        const checked = form.permissions.includes(
-                          permission.name,
-                        )
-
-                        return (
-                          <label
-                            key={permission.id}
-                            className="
-                              flex cursor-pointer items-center gap-3
-                              rounded-lg p-2.5 text-sm
-                              transition-colors hover:bg-surface
-                            "
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={(event) =>
-                                handlePermissionChange(
-                                  permission.name,
-                                  event.target.checked,
-                                )
-                              }
-                              className="size-4 shrink-0 accent-brand"
-                            />
-
-                            <span className="break-all text-foreground">
-                              {permission.name}
-                            </span>
-                          </label>
-                        )
-                      })}
-
-                    {permissions.every((permission) =>
-                      inheritedPermissionNames.includes(permission.name),
-                    ) && (
-                        <p className="col-span-full py-3 text-center text-xs text-muted">
-                          {t('admins.form.allPermissionsInherited', {
-                            defaultValue: 'All available permissions are already included in this role.',
-                          })}
-                        </p>
-                      )}
-                  </div>
-                ) : (
-                  <p className="rounded-xl border border-border p-4 text-center text-xs text-muted">
-                    {t('admins.form.noPermissions', {
-                      defaultValue: 'No permissions available.',
+                {passwordMismatch && (
+                  <p className="text-xs text-danger">
+                    {t('admins.form.passwordMismatch', {
+                      defaultValue: 'Passwords do not match.',
                     })}
                   </p>
                 )}
               </section>
 
-              {/* API Error */}
+              <section className="space-y-3">
+                <SectionTitle icon={FiCheck}>
+                  {t('admins.form.permissions', { defaultValue: 'Permissions' })}
+                </SectionTitle>
+                <p className="text-xs text-muted">
+                  {t('admins.form.permissionsHint', {
+                    defaultValue: 'Permissions from the role are locked. Tap others to add them.',
+                  })}
+                </p>
+
+                {Object.entries(groups).map(([group, items]) => (
+                  <div key={group} className="rounded-xl border border-border p-3">
+                    <p className="mb-2 text-xs font-semibold capitalize text-muted">{group}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {items.map(({ name }) => {
+                        const locked = inheritedNames.includes(name)
+                        const active = locked || form.permissions.includes(name)
+
+                        return (
+                          <button
+                            key={name}
+                            type="button"
+                            disabled={locked}
+                            aria-pressed={active}
+                            onClick={() => togglePermission(name, !active)}
+                            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${active
+                              ? 'border-brand bg-brand/10 text-brand'
+                              : 'border-border text-foreground hover:border-brand'
+                              } ${locked ? 'cursor-default opacity-60' : ''}`}
+                          >
+                            {locked ? <FiLock /> : active && <FiCheck />}
+                            {name.split('.')[1] || name}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </section>
+
               {saveError && (
-                <div className="
-                  rounded-xl border border-danger/20
-                  bg-danger/5 p-3 text-sm text-danger
-                ">
+                <div className="rounded-xl border border-danger/20 bg-danger/5 p-3 text-sm text-danger">
                   {getErrorMessage(saveError, t)}
                 </div>
               )}
             </div>
 
-            {/* Footer */}
-            <div className="
-              flex flex-col-reverse gap-3
-              border-t border-border p-5
-              sm:flex-row sm:justify-end sm:px-6
-            ">
+            <div className="flex flex-col-reverse gap-3 border-t border-border p-5 sm:flex-row sm:justify-end sm:px-6">
               <button
                 type="button"
                 disabled={isSaving}
                 onClick={onClose}
-                className="
-                  h-11 rounded-xl border border-border
-                  px-5 text-sm font-medium text-foreground
-                  transition-colors hover:bg-surface
-                  disabled:opacity-50
-                "
+                className="h-11 rounded-xl border border-border px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface disabled:opacity-50"
               >
-                {t('actions.cancel', {
-                  defaultValue: 'Cancel',
-                })}
+                {t('actions.cancel', { defaultValue: 'Cancel' })}
               </button>
 
               <button
                 type="submit"
-                disabled={
-                  isSaving ||
-                  !form.role ||
-                  (Boolean(form.password) &&
-                    form.password !== form.password_confirmation)
-                }
-                className="
-                  flex h-11 items-center justify-center gap-2
-                  rounded-xl bg-brand px-6
-                  text-sm font-semibold text-white
-                  transition-opacity hover:opacity-90
-                  disabled:cursor-not-allowed disabled:opacity-50
-                "
+                disabled={isSaving || !form.role || passwordMismatch}
+                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSaving && (
-                  <span className="
-                    size-4 animate-spin rounded-full
-                    border-2 border-white/30 border-t-white
-                  " />
+                  <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                 )}
-
                 {isEditing
-                  ? t('admins.form.saveChanges', {
-                    defaultValue: 'Save Changes',
-                  })
-                  : t('admins.form.createAdmin', {
-                    defaultValue: 'Create Administrator',
-                  })}
+                  ? t('admins.form.saveChanges', { defaultValue: 'Save Changes' })
+                  : t('admins.form.createAdmin', { defaultValue: 'Create Administrator' })}
               </button>
             </div>
           </form>
@@ -851,105 +505,57 @@ function AdminFormModal({
 export default function Admins() {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
-
   const isRTL = i18n.language.startsWith('ar')
 
   const [search, setSearch] = useState('')
-  const [activeFilter, setActiveFilter] = useState('All')
+  const [roleFilter, setRoleFilter] = useState('all')
   const [page, setPage] = useState(1)
-  const [selectedIds, setSelectedIds] = useState([])
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
-
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingAdmin, setEditingAdmin] = useState(null)
 
-  const {
-    data: admins = [],
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isFetching,
-  } = useQuery({
-    queryKey: ['admins'],
-    queryFn: getAdmins,
-    retry: false,
-  })
+  const { data: admins = [], isLoading, isError, error, refetch, isFetching } =
+    useQuery({
+      queryKey: ['admins'],
+      queryFn: async () => unwrap(await getAdmins()),
+      retry: false,
+    })
 
   const saveMutation = useMutation({
     mutationFn: ({ id, payload }) =>
-      id
-        ? updateAdmin({ id, ...payload })
-        : createAdmin(payload),
+      id ? updateAdmin({ id, ...payload }) : createAdmin(payload),
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ['admins'],
-      })
-
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admins'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-details'] }),
+      ])
       setIsModalOpen(false)
       setEditingAdmin(null)
     },
   })
 
-  const filteredAdmins = useMemo(() => {
-    return admins
-      .filter((admin) => matchesSearch(admin, search))
-      .filter((admin) => {
-        if (activeFilter === 'All') return true
-
-        if (activeFilter === 'Recent') {
-          return isRecentAdmin(admin)
-        }
-
-        return getAdminStatus(admin) === activeFilter
-      })
-      .sort((a, b) => {
-        const dateA = new Date(getAdminDate(a) || 0).getTime()
-        const dateB = new Date(getAdminDate(b) || 0).getTime()
-
-        return dateB - dateA
-      })
-  }, [admins, search, activeFilter])
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredAdmins.length / PAGE_SIZE),
+  const roleTabs = useMemo(
+    () => ['all', ...new Set(admins.map((admin) => admin.business_role).filter(Boolean))],
+    [admins],
   )
 
-  const currentPage = Math.min(page, totalPages)
+  const filteredAdmins = useMemo(
+    () =>
+      admins
+        .filter((admin) => matchesSearch(admin, search))
+        .filter((admin) => roleFilter === 'all' || admin.business_role === roleFilter)
+        .sort((a, b) => getAdminTime(b) - getAdminTime(a)),
+    [admins, search, roleFilter],
+  )
 
+  const totalPages = Math.max(1, Math.ceil(filteredAdmins.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
   const paginatedAdmins = filteredAdmins.slice(
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE,
   )
 
-  const activeAdminsCount = admins.filter(
-    (admin) => getAdminStatus(admin) === 'Active',
-  ).length
-
-  const handleSearchChange = (value) => {
-    setSearch(value)
-    setPage(1)
-  }
-
-  const handleFilterChange = (filter) => {
-    setActiveFilter(filter)
-    setPage(1)
-    setIsFilterOpen(false)
-  }
-
-  const handleSelectionChange = (ids) => {
-    setSelectedIds(ids)
-  }
-
-  const openCreateModal = () => {
-    setEditingAdmin(null)
-    saveMutation.reset()
-    setIsModalOpen(true)
-  }
-
-  const openEditModal = (admin) => {
+  const openModal = (admin = null) => {
     setEditingAdmin(admin)
     saveMutation.reset()
     setIsModalOpen(true)
@@ -963,329 +569,122 @@ export default function Admins() {
     saveMutation.reset()
   }
 
-  const handleFormSubmit = (payload) => {
-    saveMutation.mutate({
-      id: editingAdmin?.id,
-      payload,
-    })
-  }
-
   return (
     <div className="space-y-6 pb-8">
-
-      {/* Page Header */}
-      <header className="
-        flex flex-col gap-4
-        sm:flex-row sm:items-center sm:justify-between
-      ">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="flex items-center gap-3 text-2xl font-bold text-foreground">
             {t('admins.title')}
+            <span className="rounded-full bg-brand/10 px-3 py-0.5 text-sm text-brand">
+              {isLoading ? '—' : admins.length}
+            </span>
           </h1>
-
-          <p className="mt-1 text-sm text-muted">
-            {t('admins.description')}
-          </p>
+          <p className="mt-1 text-sm text-muted">{t('admins.description')}</p>
         </div>
-
-        <Button
-          icon={<FiPlus />}
-          onPress={openCreateModal}
-        >
+        <Button icon={<FiPlus />} onPress={() => openModal()}>
           {t('admins.addAdmin')}
         </Button>
       </header>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {roleTabs.map((role) => (
+            <button
+              key={role}
+              type="button"
+              onClick={() => { setRoleFilter(role); setPage(1) }}
+              className={`rounded-full border px-4 py-2 text-sm capitalize transition-colors ${roleFilter === role
+                ? 'border-brand bg-brand text-white'
+                : 'border-border bg-card text-foreground hover:border-brand'
+                }`}
+            >
+              {role === 'all' ? t('admins.filters.all') : roleLabel(role)}
+            </button>
+          ))}
+        </div>
 
-        <Card className="
-          !p-4 border border-border
-          transition-shadow duration-200
-          hover:shadow-sm
-        ">
-          <div className="flex items-center justify-between">
-            <div className="
-              flex size-10 items-center justify-center
-              rounded-xl bg-brand/10
-            ">
-              <FiUsers className="size-5 text-brand" />
-            </div>
-
-            <span className="
-              rounded-full bg-brand/10
-              px-2.5 py-1 text-xs font-medium text-brand
-            ">
-              {t('admins.total')}
-            </span>
-          </div>
-
-          <div className="mt-4 space-y-1">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-              {isLoading ? '—' : admins.length}
-            </h2>
-
-            <p className="text-sm text-muted">
-              {t('admins.totalAdmins')}
-            </p>
-          </div>
-        </Card>
-
-        <Card className="
-          !p-4 border border-border
-          transition-shadow duration-200
-          hover:shadow-sm
-        ">
-          <div className="flex items-center justify-between">
-            <div className="
-              flex size-10 items-center justify-center
-              rounded-xl bg-success/10
-            ">
-              <FiUserCheck className="size-5 text-success" />
-            </div>
-
-            <span className="
-              rounded-full bg-success/10
-              px-2.5 py-1 text-xs font-medium text-success
-            ">
-              {t('admins.active')}
-            </span>
-          </div>
-
-          <div className="mt-4 space-y-1">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-              {isLoading ? '—' : activeAdminsCount}
-            </h2>
-
-            <p className="text-sm text-muted">
-              {t('admins.activeAdmins')}
-            </p>
-          </div>
-        </Card>
-
+        <label className="flex h-11 w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 focus-within:border-brand lg:max-w-xs">
+          <FiSearch className="size-4 shrink-0 text-muted" />
+          <input
+            type="text"
+            value={search}
+            onChange={(event) => { setSearch(event.target.value); setPage(1) }}
+            placeholder={t('admins.searchPlaceholder')}
+            className="h-full w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted"
+          />
+        </label>
       </div>
 
-      {/* Admins Table */}
-      <section className="space-y-4">
-
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">
-            {t('admins.allAdministrators')}
-          </h2>
-
-          <p className="mt-1 text-xs text-muted">
-            {t('admins.tableDescription')}
-          </p>
+      {isLoading ? (
+        <div className="flex min-h-64 items-center justify-center">
+          <div className={spinnerClass} />
         </div>
+      ) : isError ? (
+        <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-6 text-center">
+          <p className="text-sm text-danger">{getErrorMessage(error, t)}</p>
+          <Button icon={<FiRefreshCw />} onPress={() => refetch()} isDisabled={isFetching}>
+            {t('states.retry')}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {paginatedAdmins.map((admin) => (
+              <Card key={admin.id} className="!p-5 border border-border transition-all hover:border-brand hover:shadow-md">
+                <div className="flex items-start gap-3">
+                  <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-lg font-bold uppercase text-brand">
+                    {admin.name?.charAt(0)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-semibold text-foreground">{admin.name}</h3>
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 text-xs capitalize text-muted">
+                      {admin.business_role === 'super_admin' && <FiShield className="text-brand" />}
+                      {roleLabel(getAdminRole(admin)) || '—'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openModal(admin)}
+                    className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted hover:border-brand hover:text-brand"
+                    aria-label={t('actions.edit', { defaultValue: 'Edit' })}
+                  >
+                    <FiEdit2 />
+                  </button>
+                </div>
 
-        {/* Search and Filter */}
-        <div className="
-          flex flex-col gap-3
-          sm:flex-row sm:items-center
-        ">
-
-          <div className="
-            flex h-11 w-full max-w-md items-center gap-3
-            rounded-xl border border-border
-            bg-surface px-4
-            transition-all duration-200
-            focus-within:border-brand
-            focus-within:ring-2 focus-within:ring-brand/10
-          ">
-            <FiSearch className="size-4 shrink-0 text-muted" />
-
-            <input
-              type="text"
-              value={search}
-              onChange={(event) =>
-                handleSearchChange(event.target.value)
-              }
-              placeholder={t('admins.searchPlaceholder')}
-              className="
-                h-full w-full bg-transparent
-                text-sm text-foreground outline-none
-                placeholder:text-muted
-              "
-            />
+                <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm text-muted">
+                  <p className="flex items-center gap-2"><FiMail className="shrink-0" /><span className="truncate" dir="ltr">{admin.email}</span></p>
+                  <p className="flex items-center gap-2"><FiPhone className="shrink-0" /><span dir="ltr">{admin.phone}</span></p>
+                </div>
+              </Card>
+            ))}
           </div>
 
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                setIsFilterOpen((current) => !current)
-              }
-              className={`
-                flex h-11 items-center gap-2
-                rounded-xl border px-4
-                text-sm font-medium
-                transition-all duration-200
-                ${isFilterOpen || activeFilter !== 'All'
-                  ? 'border-brand bg-brand/5 text-brand'
-                  : 'border-border bg-card text-foreground hover:border-brand'
-                }
-              `}
-            >
-              <FiSliders className="size-4" />
-
-              {t('actions.filter')}
-
-              <FiChevronDown
-                className={`
-                  size-4 transition-transform duration-200
-                  ${isFilterOpen ? 'rotate-180' : ''}
-                `}
-              />
-            </button>
-
-            {isFilterOpen && (
-              <div className="
-                absolute end-0 top-[calc(100%+8px)]
-                z-30 w-48 rounded-xl
-                border border-border bg-card
-                p-2 shadow-lg
-              ">
-                <p className="px-3 py-2 text-xs font-semibold text-muted">
-                  {t('admins.filterTitle')}
-                </p>
-
-                {FILTERS.map((filter) => {
-                  const isActive = activeFilter === filter
-
-                  return (
-                    <button
-                      key={filter}
-                      type="button"
-                      onClick={() => handleFilterChange(filter)}
-                      className={`
-                        flex w-full items-center
-                        justify-between rounded-lg
-                        px-3 py-2.5 text-sm
-                        transition-colors duration-200
-                        ${isActive
-                          ? 'bg-brand/10 font-semibold text-brand'
-                          : 'text-foreground hover:bg-surface'
-                        }
-                      `}
-                    >
-                      {t(`admins.filters.${filter.toLowerCase()}`)}
-
-                      {isActive && (
-                        <FiCheck className="size-4 text-brand" />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Results Count */}
-        {!isLoading && !isError && (
-          <p className="text-xs text-muted">
-            {t('admins.found', {
-              count: filteredAdmins.length,
-            })}
-          </p>
-        )}
-
-        {/* Loading */}
-        {isLoading && (
-          <div className="
-            flex min-h-64 flex-col items-center justify-center
-            gap-3 rounded-2xl border border-border bg-card
-          ">
-            <div className="
-              size-8 animate-spin rounded-full
-              border-2 border-brand/20 border-t-brand
-            " />
-
-            <p className="text-sm text-muted">
-              {t('admins.loading')}
+          {filteredAdmins.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted">
+              {t('admins.empty', { defaultValue: 'No administrators found.' })}
             </p>
-          </div>
-        )}
+          )}
 
-        {/* Error */}
-        {isError && (
-          <div className="
-            flex min-h-64 flex-col items-center justify-center
-            gap-3 rounded-2xl border border-border bg-card p-6
-            text-center
-          ">
-            <div className="
-              flex size-12 items-center justify-center
-              rounded-full bg-danger/10 text-danger
-            ">
-              <FiUsers className="size-5" />
-            </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredAdmins.length}
+            onPageChange={setPage}
+            t={t}
+            isRTL={isRTL}
+          />
+        </>
+      )}
 
-            <div className="space-y-1">
-              <h3 className="font-semibold text-foreground">
-                {t('admins.loadError')}
-              </h3>
-
-              <p className="max-w-md text-sm text-muted">
-                {getErrorMessage(error, t)}
-              </p>
-            </div>
-
-            <Button
-              icon={<FiRefreshCw />}
-              onPress={() => refetch()}
-              isDisabled={isFetching}
-            >
-              {isFetching
-                ? t('admins.retrying')
-                : t('states.retry')}
-            </Button>
-          </div>
-        )}
-
-        {/* Data */}
-        {!isLoading && !isError && (
-          <>
-            <AdminModernTable
-              data={paginatedAdmins}
-              rowKey="id"
-              selectedIds={selectedIds}
-              onSelectionChange={handleSelectionChange}
-              onEdit={openEditModal}
-            />
-
-            <div className="
-              flex flex-col gap-3
-              sm:flex-row sm:items-center sm:justify-between
-            ">
-              <p className="text-sm text-muted">
-                {t('admins.selected', {
-                  count: selectedIds.length,
-                })}
-              </p>
-
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={filteredAdmins.length}
-                pageSize={PAGE_SIZE}
-                onPageChange={setPage}
-                t={t}
-                isRTL={isRTL}
-              />
-            </div>
-          </>
-        )}
-
-      </section>
-
-      {/* Create / Edit Modal */}
       {isModalOpen && (
         <AdminFormModal
           key={editingAdmin?.id || 'new-admin'}
           admin={editingAdmin}
           onClose={closeModal}
-          onSubmit={handleFormSubmit}
+          onSubmit={(payload) =>
+            saveMutation.mutate({ id: editingAdmin?.id, payload })
+          }
           isSaving={saveMutation.isPending}
           saveError={saveMutation.error}
         />
