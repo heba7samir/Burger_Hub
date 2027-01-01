@@ -6,6 +6,8 @@ import LanguageSwitcher from '@/components/dashboard/LanguageSwitcher'
 import ThemeSwitcher from '@/components/dashboard/ThemeSwitcher'
 import { useLogout } from '@/hooks/useAuth'
 import { navItems } from './navItems'
+import { useNavigate } from 'react-router-dom'
+import { PATHS } from '@/routes/paths'
 
 // UI-only for now: search, notifications and the "Profile" item do nothing yet. "Sign out" is wired to the API.
 // The search box is a single element: on desktop it sits in the row, below md it wraps to its own row.
@@ -14,6 +16,7 @@ export default function Topbar() {
   const { pathname } = useLocation()
   const current = navItems.find((item) => item.path === pathname)
   const logout = useLogout()
+  const navigate = useNavigate()
 
   const profileItems = [
     { key: 'profile', label: t('topbar.profile'), icon: <TbUser /> },
@@ -45,7 +48,10 @@ export default function Topbar() {
         <Dropdown
           aria-label={t('topbar.userMenu')}
           items={profileItems}
-          onAction={(key) => key === 'signOut' && logout.mutate()}
+          onAction={(key) => {
+  if (key === 'profile') navigate(PATHS.profile)
+  if (key === 'signOut') logout.mutate()
+}}
           trigger={
             <Button
               isIconOnly

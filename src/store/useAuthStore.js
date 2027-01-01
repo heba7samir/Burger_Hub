@@ -14,6 +14,13 @@ export const useAuthStore = create(
       sessionExpired: false,
 
       setSession: ({ token, admin }) => set({ token, admin: admin ?? null, sessionExpired: false }),
+      updateAdmin: (adminData) =>
+  set((state) => ({
+    admin: {
+      ...state.admin,
+      ...adminData,
+    },
+  })),
       clearSession: ({ expired = false } = {}) => set({ token: null, admin: null, sessionExpired: expired }),
     }),
     {

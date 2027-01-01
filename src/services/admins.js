@@ -24,6 +24,12 @@ export async function getAdmins() {
   return getList(response)
 }
 
+// GET: Deleted admins
+export async function getDeletedAdmins() {
+  const response = await api.get('/admin/admins/soft-deleted')
+  return getList(response)
+}
+
 // GET: Roles and permissions for the admin form
 export async function getAdminFormOptions() {
   const response = await api.get('/admin/admin-form-options')
@@ -45,5 +51,29 @@ export async function createAdmin(payload) {
 // PUT: Update admin
 export async function updateAdmin({ id, ...payload }) {
   const response = await api.put(`/admin/admins/${id}`, payload)
+  return getPayload(response)
+}
+
+// DELETE: Soft delete admin
+export async function deleteAdmin(id) {
+  const response = await api.delete(`/admin/admins/${id}`)
+  return getPayload(response)
+}
+
+// PATCH: Restore deleted admin
+export async function restoreAdmin(id) {
+  const response = await api.patch(`/admin/admins/${id}/restore`)
+  return getPayload(response)
+}
+
+// GET: Current logged-in admin profile
+export async function getAdminProfile() {
+  const response = await api.get('/admin/profile')
+  return getPayload(response)
+}
+
+// PUT: Update current logged-in admin profile
+export async function updateAdminProfile(payload) {
+  const response = await api.put('/admin/profile', payload)
   return getPayload(response)
 }

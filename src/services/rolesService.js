@@ -46,6 +46,28 @@ export async function deleteRole(id) {
   return getPayload(response)
 }
 
+// Role details
+export async function getRoleById(id) {
+  const response = await api.get(`/admin/roles/${id}`)
+  return getPayload(response)
+}
+
+// Add permissions to role
+export async function addRolePermissions({ id, permissions }) {
+  const response = await api.post(`/admin/roles/${id}/permissions`, {
+    permissions,
+  })
+  return getPayload(response)
+}
+
+// Remove permission from role
+export async function removeRolePermission({ roleId, permissionId }) {
+  const response = await api.delete(
+    `/admin/roles/${roleId}/permissions/${permissionId}`,
+  )
+  return getPayload(response)
+}
+
 // ==============================
 // Permissions
 // ==============================

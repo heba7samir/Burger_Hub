@@ -58,7 +58,7 @@
     "summary": "Showing {{from}}–{{to}} of {{total}}",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {{page}}"
+    "page": "Page {{current}} of {{total}}"
   },
   "notifications": {
     "label": "Notifications"
@@ -144,7 +144,6 @@
     "phone": "Phone",
     "role": "Role",
     "joinedDate": "Joined Date",
-    "actions": "Actions",
     "customerRole": "Customer",
     "addCustomer": "Add Customer",
     "editCustomer": "Edit Customer",
@@ -235,30 +234,71 @@
       "recent": "Recent Customers"
     }
   },
-  "admins": {
-    "title": "Admins",
-    "description": "Manage administrator accounts and permissions.",
-    "addAdmin": "Add Admin",
-    "total": "Total",
-    "totalAdmins": "Total Admins",
-    "active": "Active",
-    "activeAdmins": "Active Admins",
-    "allAdministrators": "All Administrators",
-    "tableDescription": "View and manage your administrator accounts",
-    "searchPlaceholder": "Search admins...",
-    "filterTitle": "Filter administrators",
-    "filters": {
-      "all": "All",
-      "active": "Active",
-      "inactive": "Inactive",
-      "recent": "Recent"
-    },
-    "loading": "Loading administrators...",
-    "loadError": "Unable to load administrators",
-    "retrying": "Retrying...",
-    "found": "admins found",
-    "selected": "selected"
+
+"admins": {
+  "title": "Admins",
+  "description": "Manage administrator accounts and permissions.",
+  "addAdmin": "Add Admin",
+  "searchPlaceholder": "Search admins...",
+  "loading": "Loading administrators...",
+  "tabs": {
+    "active": "Active Admins",
+    "deleted": "Deleted Admins"
   },
+  "filters": {
+    "all": "All"
+  },
+  "form": {
+    "editTitle": "Edit Administrator",
+    "createTitle": "Add Administrator",
+    "description": "Manage administrator information and access.",
+    "basicInfo": "Basic Information",
+    "name": "Full Name",
+    "phone": "Phone",
+    "email": "Email Address",
+    "role": "Job Role",
+    "permissionsCount": "permissions",
+    "noRoles": "No job roles found. Create a role first.",
+    "passwordSection": "Password",
+    "passwordHint": "Leave these fields empty to keep the current password.",
+    "password": "Password",
+    "passwordConfirmation": "Confirm Password",
+    "passwordMismatch": "Passwords do not match.",
+    "permissions": "Permissions",
+    "permissionsHint": "Permissions from the role are locked. Tap others to add them.",
+    "saveChanges": "Save Changes",
+    "createAdmin": "Create Administrator"
+  },
+  "details": {
+    "open": "View details",
+    "title": "Administrator Details",
+    "description": "Complete administrator information.",
+    "basicInfo": "Basic Information",
+    "createdAt": "Created At",
+    "businessRole": "Business Role",
+    "roles": "Roles",
+    "noRoles": "No roles available.",
+    "directPermissions": "Direct Permissions",
+    "permissionsHint": "Additional permissions assigned directly to this administrator.",
+    "noDirectPermissions": "No direct permissions assigned."
+  },
+  "delete": {
+    "title": "Delete Administrator?",
+    "message": "Are you sure you want to delete {{name}}? You can restore this administrator later.",
+    "confirm": "Delete Administrator"
+  },
+  "actions": {
+    "restore": "Restore"
+  },
+  "messages": {
+    "saved": "Administrator saved successfully.",
+    "deleted": "Administrator moved to deleted list.",
+    "restored": "Administrator restored successfully."
+  },
+  "empty": "No administrators found.",
+  "emptyDeleted": "No deleted administrators found."
+},
+
 
 "roles": {
   "title": "Roles & Permissions",
@@ -394,5 +434,20 @@
     "update": "Update",
     "delete": "Delete",
     "manage": "Manage"
+  },
+  "profile": {
+  "title": "My Profile",
+  "description": "View and manage your personal account information.",
+  "edit": "Edit Profile",
+  "personalInfo": "Personal Information",
+  "name": "Full Name",
+  "email": "Email Address",
+  "phone": "Phone Number",
+  "accountId": "Account ID",
+  "editTitle": "Edit Profile",
+  "editDescription": "Update your personal account information.",
+  "messages": {
+    "updated": "Profile updated successfully."
   }
+}
 }

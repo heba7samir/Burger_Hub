@@ -13,6 +13,7 @@ const Settings = lazy(() => import('@/pages/dashboard/Settings'))
 const ComponentsPreview = lazy(() => import('@/pages/ComponentsPreview'))
 const Admins = lazy(() => import('@/pages/dashboard/Admins'))
 const Roles = lazy(() => import('@/pages/dashboard/Roles'))
+const Profile = lazy(() => import('@/pages/dashboard/Profile'))
 
 // Children of <DashboardLayout />.
 export const dashboardRoutes = [
@@ -27,4 +28,5 @@ export const dashboardRoutes = [
   { path: '/components-preview', Component: ComponentsPreview },
   { path: PATHS.admins, Component: Admins },
   { path: PATHS.roles, Component: Roles },
+  { path: PATHS.profile, Component: Profile },
  ]
